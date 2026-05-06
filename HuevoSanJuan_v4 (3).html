@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Granja San Juan"/>
+<meta name="theme-color" content="#7c4f1e"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>🌾 Registro de Ventas y Resultados: Granja San Juan</title>
+<style>
+:root{
+  --tierra:#7c4f1e; --tierra-dark:#5a3610; --tierra-light:#a86a30;
+  --crema:#fdf6e3; --crema-dark:#f5e8c4; --crema-mid:#ede0b8;
+  --paja:#e8c97a; --paja-dark:#c9a44a;
+  --verde:#4a7c3f; --verde-light:#6aad5c; --verde-pale:#e8f5e2;
+  --rojo:#c0392b; --rojo-light:#e74c3c; --rojo-pale:#fdecea;
+  --azul:#1d4ed8; --azul-pale:#eff6ff;
+  --naranja:#d97706; --naranja-pale:#fffbeb;
+  --text:#2d1a0a; --text-mid:#6b4226; --text-light:#9a7050;
+  --shadow:0 4px 20px rgba(124,79,30,.15);
+  --shadow-sm:0 2px 8px rgba(124,79,30,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--crema);color:var(--text);position:relative}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(232,201,122,.35) 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(124,79,30,.12) 0%,transparent 60%),repeating-linear-gradient(45deg,transparent,transparent 18px,rgba(232,201,122,.08) 18px,rgba(232,201,122,.08) 19px);pointer-events:none;z-index:0}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative;z-index:1;max-width:520px;margin:0 auto;box-shadow:0 0 60px rgba(124,79,30,.18)}
+
+/* ── HEADER ── */
+.hdr{background:linear-gradient(135deg,var(--tierra-dark) 0%,var(--tierra) 60%,var(--tierra-light) 100%);padding:14px 16px 12px;padding-top:calc(14px + env(safe-area-inset-top));position:relative;overflow:hidden;flex-shrink:0}
+.hdr::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:14px;background:var(--crema);border-radius:14px 14px 0 0}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.hdr-title h1{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:#fff;line-height:1;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.hdr-title small{display:block;font-size:10px;font-weight:400;color:rgba(255,255,255,.7);margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.user-pill{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:3px 9px;font-size:11px;color:#fff;font-weight:500;display:flex;align-items:center;gap:4px}
+.dot{width:6px;height:6px;border-radius:50%;background:#ccc;transition:background .4s}
+.dot.on{background:#4ade80}
+.precio-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:3px 9px;font-size:11px;color:rgba(255,255,255,.9);font-weight:500}
+.stock-badge{background:rgba(74,124,63,.5);border:1px solid rgba(106,173,92,.5);border-radius:20px;padding:3px 9px;font-size:11px;color:#fff;font-weight:600}
+
+/* ── BODY ── */
+.body{flex:1;overflow-y:auto;padding:12px 14px 82px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.sec{display:none}.sec.on{display:flex;flex-direction:column;gap:14px}
+
+/* ── TABS (5) ── */
+.tabs{display:flex;background:linear-gradient(180deg,var(--crema-dark) 0%,var(--crema-mid) 100%);border-top:2px solid var(--paja-dark);position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;padding-bottom:env(safe-area-inset-bottom);z-index:20;box-shadow:0 -4px 16px rgba(124,79,30,.12)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 2px 6px;gap:2px;cursor:pointer;border:none;background:none;color:var(--text-light);font-size:8px;font-family:'DM Sans',sans-serif;font-weight:500;transition:color .2s;position:relative}
+.tab.a{color:var(--tierra)}
+.tab.a::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:2.5px;background:var(--tierra);border-radius:0 0 3px 3px}
+.tab svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5}
+
+/* ── CARDS ── */
+.card{background:#fff;border-radius:16px;padding:14px 15px;box-shadow:var(--shadow-sm);border:1.5px solid rgba(232,201,122,.4)}
+.card-title{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--tierra-dark);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-title .icon{width:26px;height:26px;background:linear-gradient(135deg,var(--paja),var(--paja-dark));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+
+/* ── STOCK CARD ── */
+.stock-card{background:linear-gradient(135deg,var(--verde) 0%,var(--verde-light) 100%);border-radius:16px;padding:16px;color:#fff;box-shadow:0 4px 18px rgba(74,124,63,.3);position:relative;overflow:hidden}
+.stock-card::before{content:'';position:absolute;right:-20px;top:-20px;width:90px;height:90px;background:rgba(255,255,255,.08);border-radius:50%}
+.stock-card .sk-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
+.stock-card .sk-val{font-family:'Fraunces',serif;font-size:36px;font-weight:700;line-height:1.1;margin-top:2px}
+.stock-card .sk-sub{font-size:12px;opacity:.8;margin-top:4px}
+.stock-low{background:linear-gradient(135deg,var(--rojo) 0%,var(--rojo-light) 100%);box-shadow:0 4px 18px rgba(192,57,43,.3)}
+
+/* ── FORM ── */
+.frow{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}
+.frow label{font-size:11px;font-weight:600;color:var(--text-mid);text-transform:uppercase;letter-spacing:.5px}
+input,select{width:100%;padding:10px 12px;border:2px solid var(--crema-mid);border-radius:11px;font-size:15px;font-family:'DM Sans',sans-serif;background:var(--crema);color:var(--text);outline:none;transition:border-color .2s,background .2s;-webkit-appearance:none}
+input:focus{border-color:var(--tierra);background:#fff;box-shadow:0 0 0 3px rgba(124,79,30,.1)}
+input::placeholder{color:var(--text-light)}
+input:disabled{opacity:.4}
+.input-row{display:flex;gap:8px}
+.input-row .frow{flex:1}
+
+/* ── PRICE TAG ── */
+.ptag{border-radius:11px;padding:11px 13px;font-size:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;font-weight:600;border:1.5px solid}
+.ptag.azul{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.ptag.verde{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
+.ptag.naranja{background:var(--naranja-pale);border-color:#fcd34d;color:var(--naranja)}
+
+/* ── TOGGLE ── */
+.sw-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;gap:8px}
+.sw-row label{font-size:13px;color:var(--text);line-height:1.3;font-weight:500}
+.sw{width:44px;height:25px;background:var(--crema-mid);border:2px solid var(--crema-dark);border-radius:20px;position:relative;cursor:pointer;transition:background .25s,border-color .25s;flex-shrink:0}
+.sw.on{background:var(--verde-light);border-color:var(--verde)}
+.sw::after{content:'';width:17px;height:17px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left .25s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.sw.on::after{left:21px}
+
+/* ── BUTTONS ── */
+.btn{width:100%;padding:13px;border:none;border-radius:13px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(135deg,var(--tierra) 0%,var(--tierra-light) 100%);color:#fff;box-shadow:0 4px 14px rgba(124,79,30,.35)}
+.btn.secondary{background:var(--crema-dark);color:var(--tierra-dark);border:2px solid var(--paja-dark)}
+.btn.danger{background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;box-shadow:0 4px 14px rgba(185,28,28,.3)}
+.btn.success{background:linear-gradient(135deg,var(--verde),var(--verde-light));color:#fff;box-shadow:0 4px 14px rgba(74,124,63,.3)}
+.btn.naranja-btn{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;box-shadow:0 4px 14px rgba(217,119,6,.3)}
+.btn.sm{width:auto;padding:7px 13px;font-size:12px;border-radius:9px}
+
+/* ── VENTA ITEM ── */
+.venta-item{background:var(--crema);border:1.5px solid var(--crema-mid);border-radius:13px;padding:11px 13px;margin-bottom:9px;position:relative;transition:all .2s}
+.venta-item.cancelada{opacity:.45;border-style:dashed}
+.venta-item.cancelada::before{content:'CANCELADA';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);font-size:16px;font-weight:700;color:rgba(192,57,43,.3);border:3px solid rgba(192,57,43,.2);padding:2px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.vi-top{display:flex;justify-content:space-between;align-items:flex-start}
+.vi-name{font-size:14px;font-weight:600;color:var(--text)}
+.vi-amount{font-family:'Fraunces',serif;font-size:17px;font-weight:700;color:var(--tierra)}
+.vi-detail{font-size:11px;color:var(--text-light);margin-top:2px}
+.vi-user{display:inline-block;background:var(--crema-dark);color:var(--text-mid);padding:1px 6px;border-radius:20px;font-size:10px;font-weight:600;margin-top:3px}
+.vi-actions{display:flex;gap:5px;margin-top:7px}
+.vi-btn{font-size:11px;font-weight:600;font-family:'DM Sans',sans-serif;padding:4px 9px;border-radius:7px;cursor:pointer;border:1.5px solid;background:none;transition:background .15s}
+.vi-btn.edit{color:var(--tierra);border-color:var(--tierra-light)}
+.vi-btn.cancel-v{color:var(--rojo);border-color:var(--rojo-light)}
+
+/* ── MERMA ITEM ── */
+.merma-item{background:var(--crema);border:1.5px solid #fecaca;border-radius:13px;padding:11px 13px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+.merma-amount{font-family:'Fraunces',serif;font-size:16px;font-weight:700;color:#b91c1c;white-space:nowrap;margin-left:10px}
+.merma-total-bar{background:linear-gradient(135deg,#7f1d1d,#b91c1c);border-radius:13px;padding:12px 16px;color:#fff;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+
+/* ── GASTO ITEM ── */
+.gasto-item{background:var(--crema);border:1.5px solid var(--crema-mid);border-radius:13px;padding:11px 13px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+.gi-amount{font-family:'Fraunces',serif;font-size:16px;font-weight:700;color:var(--rojo);white-space:nowrap;margin-left:10px}
+
+/* ── METRICS ── */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#fff;border-radius:13px;padding:13px;border:1.5px solid rgba(232,201,122,.5);box-shadow:var(--shadow-sm)}
+.metric .val{font-family:'Fraunces',serif;font-size:20px;font-weight:700;line-height:1.1}
+.metric .lbl{font-size:10px;color:var(--text-light);margin-top:3px;font-weight:500}
+.neto-card{background:linear-gradient(135deg,var(--tierra-dark) 0%,var(--tierra) 100%);border-radius:16px;padding:16px 18px;box-shadow:0 6px 24px rgba(124,79,30,.3);color:#fff;position:relative;overflow:hidden}
+.neto-card::before{content:'';position:absolute;right:-16px;bottom:-16px;width:80px;height:80px;background:rgba(255,255,255,.07);border-radius:50%}
+.neto-card .label{font-size:11px;font-weight:600;opacity:.8;text-transform:uppercase;letter-spacing:.5px}
+.neto-card .amount{font-family:'Fraunces',serif;font-size:30px;font-weight:700;margin-top:3px;line-height:1}
+
+/* ── BARRAS ── */
+.bar-row{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.bar-day{font-size:12px;color:var(--text-light);width:26px;font-weight:500}
+.bar-wrap{flex:1;background:var(--crema-dark);border-radius:7px;height:20px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--tierra),var(--tierra-light));border-radius:7px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.bar-fill.today{background:linear-gradient(90deg,var(--verde),var(--verde-light))}
+.bar-val{font-size:11px;color:var(--text-light);width:60px;text-align:right;font-weight:500}
+
+/* ── CORTE ── */
+.corte-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1.5px dashed var(--crema-mid);font-size:13px}
+.corte-row:last-child{border-bottom:none;font-weight:700;font-size:14px;padding-top:11px}
+.hist-card{background:var(--crema);border-radius:11px;padding:11px 13px;margin-bottom:8px;border:1.5px solid var(--crema-mid)}
+.stag{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,var(--paja),var(--paja-dark));color:var(--tierra-dark);border-radius:20px;padding:4px 11px;font-size:11px;font-weight:700;margin-top:9px}
+
+/* ── CORRALES ── */
+.corral-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.corral-num{width:32px;height:32px;background:linear-gradient(135deg,var(--paja),var(--paja-dark));border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:13px;font-weight:700;color:var(--tierra-dark);flex-shrink:0}
+.corral-name{flex:1;font-size:14px;font-weight:600;color:var(--text)}
+.corral-input-wrap{display:flex;gap:6px;align-items:center;flex:1}
+.corral-input-wrap input{font-size:15px;padding:8px 10px;margin:0}
+.corral-count-badge{background:var(--verde-pale);border:1.5px solid rgba(74,124,63,.3);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;color:var(--verde);min-width:50px;text-align:center}
+.corral-manage-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1.5px dashed var(--crema-mid)}
+.corral-manage-row:last-child{border-bottom:none}
+
+/* ── CALENDARIO ── */
+.cal-year-label{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--tierra-dark);text-align:center;margin-bottom:14px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-nav-btn{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--crema-mid);background:var(--crema-dark);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px}
+.cal-month{margin-bottom:16px}
+.cal-month-name{font-size:12px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-dow{font-size:9px;color:var(--text-light);text-align:center;padding:2px 0;font-weight:600}
+.cal-day{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;cursor:pointer;position:relative;transition:transform .1s}
+.cal-day:active{transform:scale(.9)}
+.cal-day.empty{background:transparent;cursor:default}
+.cal-day.no-data{background:var(--crema-mid);color:var(--text-light)}
+.cal-day.has-sale{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff}
+.cal-day.has-egg{background:linear-gradient(135deg,var(--paja),var(--paja-dark));color:var(--tierra-dark)}
+.cal-day.has-both{background:linear-gradient(135deg,var(--tierra),var(--tierra-light));color:#fff}
+.cal-day.today-cell{box-shadow:0 0 0 2px var(--tierra);font-weight:700}
+.cal-day .egg-dot{position:absolute;bottom:1px;right:1px;width:4px;height:4px;background:var(--verde-light);border-radius:50%}
+.cal-legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cal-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-mid)}
+.cal-legend-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+
+/* ── DAY DETAIL POPUP ── */
+.day-popup{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 32px rgba(45,26,10,.25);z-index:50;min-width:240px;max-width:320px;border:1.5px solid var(--crema-mid);animation:slideup .2s ease}
+.day-popup-close{position:absolute;top:8px;right:10px;font-size:16px;cursor:pointer;color:var(--text-light);background:none;border:none}
+
+/* ── CONFIG: PRECIO ── */
+.precio-grande{background:linear-gradient(135deg,#fef9c3,#fef08a);border:2px solid var(--paja-dark);border-radius:13px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.precio-grande .etiqueta{font-size:12px;color:#713f12;font-weight:600}
+.precio-grande .valor{font-family:'Fraunces',serif;font-size:24px;font-weight:700;color:#78350f}
+.desc-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1.5px dashed var(--crema-mid)}
+.desc-item:last-child{border-bottom:none}
+.desc-pill{background:linear-gradient(135deg,var(--verde),var(--verde-light));color:#fff;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700}
+
+/* ── TIPO HUEVO SELECTOR ── */
+.tipo-selector{display:flex;gap:8px;margin-bottom:11px}
+.tipo-btn{flex:1;padding:10px 8px;border-radius:11px;border:2.5px solid;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;background:#fff}
+.tipo-btn.rojo{border-color:#fca5a5;color:#b91c1c}
+.tipo-btn.rojo.active{background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;border-color:#b91c1c;box-shadow:0 3px 12px rgba(185,28,28,.3)}
+.tipo-btn.azul{border-color:#93c5fd;color:#1d4ed8}
+.tipo-btn.azul.active{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-color:#1d4ed8;box-shadow:0 3px 12px rgba(29,78,216,.3)}
+.stock-azul{background:linear-gradient(135deg,#1d4ed8 0%,#3b82f6 100%)!important;box-shadow:0 4px 18px rgba(29,78,216,.3)!important}
+
+
+.empty{text-align:center;color:var(--text-light);font-size:13px;padding:18px 0;display:flex;flex-direction:column;align-items:center;gap:5px}
+.empty-icon{font-size:28px;opacity:.5}
+.info-card{background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1.5px solid #bfdbfe;border-radius:13px;padding:13px}
+.info-card p{font-size:12px;color:#1d4ed8;line-height:1.6}
+.section-sep{height:1px;background:var(--crema-mid);margin:4px 0 12px}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{background:var(--crema-dark);border:1.5px solid var(--crema-mid);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--text-mid)}
+.tag.active-tag{background:var(--paja);border-color:var(--paja-dark);color:var(--tierra-dark)}
+
+/* ── DEUDAS ── */
+.deuda-card{background:#fff;border-radius:14px;padding:13px 14px;margin-bottom:10px;border:2px solid #fca5a5;box-shadow:0 2px 10px rgba(185,28,28,.08);position:relative;overflow:hidden}
+.deuda-card.saldada{border-color:#bbf7d0;background:#f0fdf4;opacity:.78}
+.deuda-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(180deg,#b91c1c,#dc2626)}
+.deuda-card.saldada::before{background:linear-gradient(180deg,#15803d,#22c55e)}
+.deuda-card.parcial::before{background:linear-gradient(180deg,#d97706,#f59e0b)}
+.deuda-card.parcial{border-color:#fcd34d}
+.deuda-nombre{font-size:15px;font-weight:700;color:var(--text)}
+.deuda-monto{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:#b91c1c}
+.deuda-monto.saldada{color:#15803d}
+.deuda-monto.parcial{color:#d97706}
+.deuda-detail{font-size:11px;color:var(--text-light);margin-top:2px;line-height:1.5}
+.pago-pill{display:inline-flex;align-items:center;gap:4px;background:#dcfce7;color:#15803d;border-radius:20px;padding:2px 8px;font-size:10px;font-weight:700;margin-top:3px;margin-right:3px}
+.deuda-total-bar{background:linear-gradient(135deg,#b91c1c,#dc2626);border-radius:13px;padding:14px 16px;color:#fff;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.pago-mode-sel{display:flex;gap:6px;margin-bottom:11px}
+.pago-mode-btn{flex:1;padding:9px 4px;border-radius:10px;border:2px solid;font-size:11px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;text-align:center;transition:all .2s;background:#fff;line-height:1.3}
+.pago-mode-btn.contado{border-color:#bbf7d0;color:#15803d}
+.pago-mode-btn.contado.active{background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;border-color:#15803d}
+.pago-mode-btn.acuenta{border-color:#fcd34d;color:#d97706}
+.pago-mode-btn.acuenta.active{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;border-color:#d97706}
+.pago-mode-btn.fiado{border-color:#fca5a5;color:#b91c1c}
+.pago-mode-btn.fiado.active{background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;border-color:#b91c1c}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(45,26,10,.5);z-index:100;display:flex;align-items:flex-end;backdrop-filter:blur(2px);animation:fadein .2s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:22px 22px 0 0;padding:18px 15px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:430px;box-shadow:0 -8px 40px rgba(45,26,10,.2);animation:slideup .25s cubic-bezier(.4,0,.2,1)}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--tierra-dark);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.modal-close{margin-left:auto;width:28px;height:28px;background:var(--crema-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;font-size:14px;color:var(--text-mid)}
+
+/* ── TOAST / SPIN ── */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--tierra-dark);color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:88vw;text-align:center;box-shadow:0 4px 20px rgba(45,26,10,.35)}
+.toast.show{opacity:1}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gira .6s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* ── SETUP ── */
+.setup{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,var(--tierra-dark) 0%,var(--tierra) 50%,var(--tierra-light) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;gap:0}
+@keyframes gallina-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+.setup-gallina{font-size:72px;margin-bottom:10px;animation:gallina-bob 2s ease-in-out infinite}
+.setup h2{font-family:'Fraunces',serif;font-size:28px;font-weight:700;color:#fff;text-align:center;line-height:1.2;margin-bottom:6px}
+.setup p{font-size:13px;color:rgba(255,255,255,.8);text-align:center;line-height:1.6;margin-bottom:22px}
+.setup input{background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.35);color:#fff;font-size:17px;text-align:center;margin-bottom:12px}
+.setup input::placeholder{color:rgba(255,255,255,.5)}
+.setup input:focus{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.7);box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.setup-btn{width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;background:#fff;color:var(--tierra-dark);cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:transform .15s}
+.setup-btn:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div class="setup" id="setupOverlay">
+  <div class="setup-gallina">🐔</div>
+  <h2>Registro de Ventas<br/>y Resultados<br/><span style="font-size:22px;opacity:.85">Granja San Juan</span></h2>
+  <p>Ingresa tu nombre para identificarte en la app.</p>
+  <div style="width:100%">
+    <div class="frow" style="margin-bottom:12px">
+      <label style="color:rgba(255,255,255,.8);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Tu nombre</label>
+      <input id="setupName" placeholder="Ej: María, Juan..." maxlength="30" oninput="checkSetup()" onkeydown="if(event.key==='Enter')doSetup()"/>
+    </div>
+    <button class="setup-btn" id="setupBtn" onclick="doSetup()" disabled style="opacity:.5">Entrar a la app →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="mainApp" style="display:none">
+  <div class="hdr">
+    <div class="hdr-row">
+      <div class="hdr-title">
+        <div style="display:flex;align-items:center;gap:8px">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <ellipse cx="18" cy="20" rx="11" ry="13" fill="white" opacity=".9"/>
+            <ellipse cx="14" cy="12" r="5.5" fill="white" opacity=".9"/>
+            <path d="M12 7 Q13 4 14 6.5 Q15 3 16 6" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+            <path d="M19 12 L22 13 L19 14Z" fill="#f59e0b"/>
+            <circle cx="16" cy="11" r="1.2" fill="#1c1c1e"/>
+            <ellipse cx="22" cy="15" rx="1.8" ry="1.2" fill="#ef4444" opacity=".8"/>
+          </svg>
+          <div><h1>Granja San Juan</h1><small>Registro de Ventas y Resultados</small></div>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <div class="stock-badge" id="stockBadgeRojo" style="background:rgba(185,28,28,.5);border:1px solid rgba(220,38,38,.5)">🔴 —</div>
+        <div class="stock-badge" id="stockBadgeAzul" style="background:rgba(29,78,216,.5);border:1px solid rgba(59,130,246,.5)">🔵 —</div>
+        <div class="precio-badge" id="precioBadge">🔴$50 🔵$70</div>
+        <div class="user-pill"><div class="dot" id="dotStatus"></div><span id="userLabel"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner de error de conexión -->
+  <div id="connBanner" style="display:none;background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;text-align:center;flex-shrink:0;cursor:pointer" onclick="testConexionSilent()">
+    ⚠️ Sin conexión al servidor — toca para reintentar
+  </div>
+
+  <div class="body">
+
+    <!-- ── TAB 0: VENTA ── -->
+    <div class="sec on" id="s0">
+      <div class="stock-card" id="stockCard">
+        <div class="sk-label">🥚 Stock disponible</div>
+        <div style="display:flex;gap:12px;margin-top:4px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:10px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.5px">🔴 Huevo Rojo</div>
+            <div class="sk-val" id="stockValRojo" style="font-size:28px">— kg</div>
+          </div>
+          <div style="width:1px;background:rgba(255,255,255,.25);flex-shrink:0"></div>
+          <div>
+            <div style="font-size:10px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.5px">🔵 Huevo Azul</div>
+            <div class="sk-val" id="stockValAzul" style="font-size:28px">— kg</div>
+          </div>
+        </div>
+        <div class="sk-sub" id="stockSub">Cargando inventario...</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="icon">🧺</div> Nueva venta</div>
+        <div class="frow"><label>Tipo de huevo</label>
+          <div class="tipo-selector">
+            <button class="tipo-btn rojo active" id="btnTipoRojo" onclick="selTipo('rojo')">🔴 Huevo Rojo<br/><span style="font-size:10px;font-weight:500;opacity:.85">$50/kg</span></button>
+            <button class="tipo-btn azul" id="btnTipoAzul" onclick="selTipo('azul')">🔵 Huevo Azul<br/><span style="font-size:10px;font-weight:500;opacity:.85">$70/kg</span></button>
+          </div>
+        </div>
+        <div class="frow"><label>Forma de pago</label>
+          <div class="pago-mode-sel">
+            <button class="pago-mode-btn contado active" id="pmContado" onclick="selPago('contado')">✅ Contado</button>
+            <button class="pago-mode-btn acuenta" id="pmAcuenta" onclick="selPago('acuenta')">💛 A cuenta</button>
+            <button class="pago-mode-btn fiado" id="pmFiado" onclick="selPago('fiado')">🔴 Fiado</button>
+          </div>
+          <div id="acobraRow" style="display:none">
+            <div class="frow"><label>Anticipo recibido ($)</label><input id="anticipo" type="number" inputmode="decimal" min="0" placeholder="Ej: 50" oninput="calc()"/></div>
+          </div>
+        </div>
+        <div class="frow"><label>Cliente</label><input id="cl" placeholder="Nombre del cliente" list="cll" oninput="onCl()" autocomplete="off"/><datalist id="cll"></datalist></div>
+        <div class="frow"><label>Kilos de huevo</label><input id="qty" type="number" inputmode="decimal" min="0.1" step="0.1" placeholder="Ej: 2.5" oninput="calc()"/></div>
+        <div class="ptag azul" id="ptb"><span>Total a cobrar</span><span id="pt" style="font-family:'Fraunces',serif">$0.00</span></div>
+        <div class="ptag verde" id="pdb" style="display:none"><span id="pdbLabel">Con descuento</span><span id="pd" style="font-family:'Fraunces',serif"></span></div>
+        <div class="sw-row"><label>Descuento / Recargo especial</label><div class="sw" id="swD" onclick="tgD()"></div></div>
+        <div id="dmn" style="display:none">
+          <div class="frow">
+            <label>Porcentaje (negativo = recargo, ej: -6 cobra 6% más)</label>
+            <input id="dpct" type="number" inputmode="numeric" min="-100" max="100" placeholder="Ej: 10 o -6" oninput="calc()"/>
+          </div>
+          <div class="sw-row"><label style="font-size:12px;font-weight:400;color:var(--text-mid)">Guardar para este cliente</label><div class="sw" id="swS" onclick="tgS()"></div></div>
+        </div>
+        <button class="btn primary" id="btnVenta" onclick="addVenta()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+          Registrar venta
+        </button>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="card-title" style="margin:0"><div class="icon">📋</div> Ventas de hoy</div>
+          <span style="font-family:'Fraunces',serif;font-size:15px;font-weight:700;color:var(--tierra)" id="ventasHoyTotal"></span>
+        </div>
+        <div id="vhl"><div class="empty"><div class="empty-icon">🥚</div>Sin ventas hoy</div></div>
+      </div>
+    </div>
+
+    <!-- ── TAB 1: CORRALES ── -->
+    <div class="sec" id="s1">
+      <!-- Ilustración + stock -->
+      <div class="stock-card" id="stockCard2" style="padding:0;overflow:hidden">
+        <div style="display:flex;align-items:stretch">
+          <!-- SVG gallina granja -->
+          <div style="background:rgba(255,255,255,.12);padding:12px 10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- cuerpo gallina -->
+              <ellipse cx="36" cy="46" rx="20" ry="16" fill="white" opacity=".95"/>
+              <!-- cabeza -->
+              <circle cx="50" cy="28" r="10" fill="white" opacity=".95"/>
+              <!-- cresta -->
+              <path d="M47 19 Q49 13 51 18 Q53 12 55 17 Q57 11 58 17" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <!-- pico -->
+              <path d="M60 27 L65 29 L60 31Z" fill="#f59e0b"/>
+              <!-- ojo -->
+              <circle cx="53" cy="26" r="2" fill="#1c1c1e"/>
+              <circle cx="53.8" cy="25.2" r=".7" fill="white"/>
+              <!-- barbilla -->
+              <ellipse cx="61" cy="32" rx="3" ry="2" fill="#ef4444" opacity=".8"/>
+              <!-- ala -->
+              <path d="M18 44 Q14 36 20 34 Q24 40 26 46Z" fill="#f5f5f0" opacity=".7"/>
+              <!-- patas -->
+              <line x1="30" y1="60" x2="28" y2="68" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="42" y1="60" x2="44" y2="68" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="28" y1="68" x2="24" y2="70" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+              <line x1="28" y1="68" x2="30" y2="71" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+              <line x1="44" y1="68" x2="48" y2="70" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+              <line x1="44" y1="68" x2="42" y2="71" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+              <!-- huevo -->
+              <ellipse cx="20" cy="55" rx="6" ry="7.5" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div style="padding:14px 14px 14px 8px;flex:1">
+            <div class="sk-label">🥚 Stock disponible</div>
+            <div style="display:flex;gap:10px;margin-top:2px;flex-wrap:wrap">
+              <div><div style="font-size:9px;font-weight:700;opacity:.8;text-transform:uppercase">🔴 Rojo</div><div class="sk-val" id="stockValRojo2" style="font-size:22px">— kg</div></div>
+              <div style="width:1px;background:rgba(255,255,255,.25)"></div>
+              <div><div style="font-size:9px;font-weight:700;opacity:.8;text-transform:uppercase">🔵 Azul</div><div class="sk-val" id="stockValAzul2" style="font-size:22px">— kg</div></div>
+            </div>
+            <div class="sk-sub" id="stockSub2">Recolectado menos vendido</div>
+          </div>
+        </div>
+        <!-- mini resumen corrales -->
+        <div style="background:rgba(255,255,255,.1);padding:10px 14px;border-top:1px solid rgba(255,255,255,.15)">
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="corralesPills"></div>
+        </div>
+      </div>
+
+      <!-- Registro diario -->
+      <div class="card">
+        <div class="card-title"><div class="icon">📅</div> Registro del día</div>
+        <div class="frow">
+          <label>Fecha del registro</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button onclick="cambiarDia(-1)" style="width:36px;height:40px;border:2px solid var(--crema-mid);border-radius:10px;background:var(--crema-dark);cursor:pointer;font-size:16px;flex-shrink:0">‹</button>
+            <input type="date" id="conteoFecha" onchange="conteoModificado=false; rCorralesInputs()" style="flex:1;text-align:center"/>
+            <button onclick="cambiarDia(1)" style="width:36px;height:40px;border:2px solid var(--crema-mid);border-radius:10px;background:var(--crema-dark);cursor:pointer;font-size:16px;flex-shrink:0">›</button>
+          </div>
+          <div id="fechaIndicador" style="font-size:11px;color:var(--text-light);text-align:center;margin-top:4px"></div>
+        </div>
+        <div id="correalesInputList"></div>
+        <div style="background:var(--naranja-pale);border:1.5px solid #fcd34d;border-radius:11px;padding:10px 13px;margin-bottom:11px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;font-weight:600;color:var(--naranja)">🥚 Total huevos del día</span>
+            <span style="font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--naranja)" id="totalHuevosLabel">0</span>
+          </div>
+          <div id="totalHuevosDetalle" style="font-size:11px;color:#b45309;margin-top:4px;line-height:1.6"></div>
+        </div>
+
+        <!-- Pesos por tipo -->
+        <div style="background:#fee2e2;border:1.5px solid #fca5a5;border-radius:11px;padding:11px 13px;margin-bottom:8px">
+          <div style="font-size:11px;font-weight:700;color:#b91c1c;margin-bottom:7px;text-transform:uppercase;letter-spacing:.4px">🔴 Huevo Rojo</div>
+          <div class="frow" style="margin:0"><label style="color:#b91c1c">Peso recolectado rojo (kg)</label><input type="number" inputmode="decimal" id="conteoPeso" placeholder="Ej: 12.5" min="0" step="0.1" oninput="calcConteo()"/></div>
+        </div>
+        <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:11px;padding:11px 13px;margin-bottom:11px">
+          <div style="font-size:11px;font-weight:700;color:#1d4ed8;margin-bottom:7px;text-transform:uppercase;letter-spacing:.4px">🔵 Huevo Azul (Lote Azul)</div>
+          <div class="frow" style="margin:0"><label style="color:#1d4ed8">Peso recolectado azul (kg)</label><input type="number" inputmode="decimal" id="conteoPesoAzul" placeholder="Ej: 3.0" min="0" step="0.1" oninput="calcConteo()"/></div>
+          <div id="azulHuevosDetalle" style="font-size:11px;color:#1d4ed8;margin-top:5px;line-height:1.5"></div>
+        </div>
+
+        <div style="background:var(--crema-dark);border:1.5px solid var(--crema-mid);border-radius:10px;padding:8px 12px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;font-weight:600;color:var(--text-mid)">📦 Peso total del día</span>
+          <span style="font-family:'Fraunces',serif;font-size:16px;font-weight:700;color:var(--tierra)" id="pesoTotalLabel">0.0 kg</span>
+        </div>
+        <button class="btn naranja-btn" id="btnConteo" onclick="guardarConteo()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+          Guardar conteo del día
+        </button>
+      </div>
+
+      <!-- Historial conteos -->
+      <div class="card">
+        <div class="card-title"><div class="icon">🗒️</div> Últimos registros</div>
+        <div id="conteosHist"><div class="empty"><div class="empty-icon">📦</div>Sin registros aún</div></div>
+      </div>
+
+      <!-- Gestionar corrales -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="card-title" style="margin:0"><div class="icon">🏠</div> Gestionar corrales</div>
+          <button class="btn success sm" onclick="abrirNuevoCorral()">+ Nuevo</button>
+        </div>
+        <div id="corralesList"></div>
+      </div>
+
+    </div>
+
+    <!-- ── TAB 2: GASTOS ── -->
+    <div class="sec" id="s2">
+      <div class="card">
+        <div class="card-title"><div class="icon">💸</div> Registrar gasto</div>
+        <div class="frow"><label>Concepto</label><input id="gd" placeholder="Ej: Compra de cartones"/></div>
+        <div class="frow"><label>Monto ($)</label><input id="gm" type="number" inputmode="decimal" min="1" placeholder="Ej: 150"/></div>
+        <button class="btn danger" id="btnGasto" onclick="addGasto()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>
+          Agregar gasto
+        </button>
+      </div>
+      <div class="card"><div class="card-title"><div class="icon">📄</div> Gastos registrados</div><div id="gl"><div class="empty"><div class="empty-icon">💰</div>Sin gastos aún</div></div></div>
+    </div>
+
+    <!-- ── TAB 3: RESUMEN + CALENDARIO ── -->
+    <div class="sec" id="s3">
+      <!-- Semana actual label -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0">
+        <span style="font-family:'Fraunces',serif;font-size:14px;font-weight:700;color:var(--tierra-dark)">📅 Esta semana</span>
+        <span style="font-size:11px;color:var(--text-light)" id="wklbl"></span>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="val" id="ri" style="color:#1d4ed8">$0</div><div class="lbl">Ingresos semana</div></div>
+        <div class="metric"><div class="val" id="rg" style="color:var(--rojo)">$0</div><div class="lbl">Gastos semana</div></div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="val" id="rkg" style="color:var(--verde)">0 kg</div><div class="lbl">Recolectado semana</div></div>
+        <div class="metric"><div class="val" id="rhv" style="color:var(--naranja)">0</div><div class="lbl">Huevos semana</div></div>
+      </div>
+      <div class="neto-card"><div class="label">💵 Neto esta semana</div><div class="amount" id="rn">$0.00</div></div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="card-title" style="margin:0"><div class="icon">📊</div> Ventas esta semana</div>
+        </div>
+        <div id="dchart"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="card-title" style="margin:0"><div class="icon">🏁</div> Corte semanal</div>
+          <button class="btn secondary sm" id="btnVerCorte" onclick="mostrarCorte()">Ver corte</button>
+        </div>
+        <div id="cortec" style="display:none;margin-top:12px"></div>
+        <div id="corteBtns" style="display:none;margin-top:10px;display:none;gap:8px">
+          <button class="btn" style="background:linear-gradient(135deg,var(--verde),var(--verde-light));color:#fff;flex:1" onclick="confirmarCorte()">
+            ✂️ Guardar corte de caja
+          </button>
+        </div>
+      </div>
+
+      <!-- SEMANAS ANTERIORES -->
+      <div class="card">
+        <div class="card-title" style="cursor:pointer;user-select:none;margin-bottom:0" onclick="toggleSemanasAnt()">
+          <div class="icon">🗓️</div> Semanas anteriores
+          <span id="semanasAntChevron" style="margin-left:auto;font-size:14px;color:var(--text-light)">&#9660;</span>
+        </div>
+        <div id="semanasAntBody" style="display:none;margin-top:12px">
+          <div id="semanasAntList"><div class="empty"><div class="empty-icon">📂</div>Sin semanas anteriores</div></div>
+        </div>
+      </div>
+
+      <!-- CALENDARIO ANUAL -->
+      <div class="card">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="calYear--; rCal()">‹</button>
+          <div class="cal-year-label" id="calYearLabel" style="margin:0;font-size:18px"></div>
+          <button class="cal-nav-btn" onclick="calYear++; rCal()">›</button>
+        </div>
+        <div class="cal-legend">
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"></div>Solo ventas</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:linear-gradient(135deg,var(--paja),var(--paja-dark))"></div>Solo huevo</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:linear-gradient(135deg,var(--tierra),var(--tierra-light))"></div>Ventas + huevo</div>
+        </div>
+        <div id="calGrid"></div>
+      </div>
+
+      <!-- SALDOS POR PAGAR (en Resumen) -->
+      <div class="card" id="saldosCard">
+        <div class="card-title"><div class="icon">💳</div> Saldos por pagar</div>
+        <div id="saldosResumen"><div class="empty"><div class="empty-icon">✅</div>Sin deudas pendientes</div></div>
+      </div>
+
+      <div class="card"><div class="card-title"><div class="icon">🗂️</div> Historial de cortes</div><div id="hcortes"><div class="empty"><div class="empty-icon">📁</div>Sin cortes</div></div></div>
+    </div>
+
+    <!-- ── TAB 5: DEUDAS ── -->
+    <div class="sec" id="s5">
+      <!-- Resumen total deudas -->
+      <div class="deuda-total-bar" id="deudaTotalBar">
+        <div>
+          <div style="font-size:10px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.5px">💳 Total pendiente</div>
+          <div style="font-family:'Fraunces',serif;font-size:28px;font-weight:700" id="deudaTotalMonto">$0.00</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:10px;opacity:.8" id="deudaTotalClientes">0 clientes</div>
+          <div style="font-size:11px;font-weight:600;margin-top:2px" id="deudaTotalVentas">0 ventas</div>
+        </div>
+      </div>
+
+      <!-- Filtro -->
+      <div class="tag-row" id="deudaFiltros">
+        <div class="tag active-tag" onclick="filtrarDeudas('pendiente',this)">Pendientes</div>
+        <div class="tag" onclick="filtrarDeudas('parcial',this)">Parciales</div>
+        <div class="tag" onclick="filtrarDeudas('saldada',this)">Saldadas</div>
+        <div class="tag" onclick="filtrarDeudas('todas',this)">Todas</div>
+      </div>
+
+      <!-- Lista deudas -->
+      <div id="deudasList"><div class="empty"><div class="empty-icon">✅</div>Sin deudas registradas</div></div>
+    </div>
+
+    <!-- ── TAB 4: CONFIG ── -->
+    <div class="sec" id="s4">
+      <div class="card">
+        <div class="card-title"><div class="icon">💰</div> Precios por kilo</div>
+        <!-- Precio Rojo -->
+        <div style="background:#fee2e2;border:1.5px solid #fca5a5;border-radius:11px;padding:12px 14px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div><div style="font-size:11px;color:#b91c1c;font-weight:700">🔴 Huevo Rojo — precio actual</div><div style="font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:#b91c1c" id="precioActualBig">$50.00</div></div>
+            <div style="font-size:26px">🥚</div>
+          </div>
+          <div class="frow" style="margin-bottom:8px"><label>Nuevo precio Rojo ($)</label><input id="nuevoPrecio" type="number" inputmode="decimal" min="1" placeholder="Ej: 55"/></div>
+          <button class="btn success" onclick="guardarPrecio()" style="font-size:13px;padding:10px">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            Actualizar precio Rojo
+          </button>
+        </div>
+        <!-- Precio Azul -->
+        <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:11px;padding:12px 14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div><div style="font-size:11px;color:#1d4ed8;font-weight:700">🔵 Huevo Azul — precio actual</div><div style="font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:#1d4ed8" id="precioAzulBig">$70.00</div></div>
+            <div style="font-size:26px">🥚</div>
+          </div>
+          <div class="frow" style="margin-bottom:8px"><label>Nuevo precio Azul ($)</label><input id="nuevoPrecioAzul" type="number" inputmode="decimal" min="1" placeholder="Ej: 75"/></div>
+          <button class="btn" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;box-shadow:0 4px 14px rgba(29,78,216,.3);font-size:13px;padding:10px;width:100%;border-radius:11px;border:none;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px" onclick="guardarPrecioAzul()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            Actualizar precio Azul
+          </button>
+        </div>
+        <p style="font-size:11px;color:var(--text-light);margin-top:8px;text-align:center">Los cambios se reflejan al instante</p>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="icon">🏷️</div> Descuentos y recargos por cliente</div>
+        <div id="cfgl"><div class="empty"><div class="empty-icon">🎫</div>Sin descuentos</div></div>
+        <div style="margin-top:13px;border-top:1.5px dashed var(--crema-mid);padding-top:13px">
+          <div class="frow"><label>Cliente</label><input id="cc" placeholder="Nombre"/></div>
+          <div class="frow"><label>% (positivo = descuento · negativo = recargo)</label><input id="cp" type="number" inputmode="numeric" min="-100" max="100" placeholder="Ej: 15 o -6"/></div>
+          <button class="btn primary" onclick="addCfg()">Guardar descuento / recargo</button>
+        </div>
+      </div>
+      <div class="info-card"><p>☁️ <strong>Base de datos:</strong> Todo se guarda en Google Sheets de tu Drive. Los cambios se sincronizan cada 15 segundos para todos.</p></div>
+      <div class="card" style="background:#fef9c3;border:1.5px solid #fcd34d">
+        <div style="font-size:13px;font-weight:700;color:#78350f;margin-bottom:8px">🔧 Diagnóstico</div>
+        <button class="btn secondary sm" style="width:100%;margin-bottom:8px" onclick="testConexion()">Probar conexión al servidor</button>
+        <div id="diagResult" style="font-size:12px;color:var(--text-mid);line-height:1.6"></div>
+        <div style="font-size:11px;color:#92400e;margin-top:8px;line-height:1.5">
+          ⚠️ Si ves "Acción no reconocida" actualiza el Apps Script a la versión 3.<br/>
+          Extensiones → Apps Script → pega apps_script_v3.js → Implementar → Gestionar → Nueva versión
+        </div>
+      </div>
+      <div style="text-align:center;padding:4px"><button class="btn secondary sm" style="width:auto" onclick="resetCfg()">Cambiar nombre de usuario</button></div>
+
+      <!-- ZONA DE PELIGRO -->
+      <div class="card" style="border:2px solid #fca5a5;background:#fff5f5">
+        <div class="card-title" style="color:#b91c1c"><div class="icon" style="background:linear-gradient(135deg,#fca5a5,#f87171)">🗑️</div> Borrar datos</div>
+        <p style="font-size:12px;color:#b91c1c;margin-bottom:14px;line-height:1.6">⚠️ Esta acción es <strong>permanente e irreversible</strong>. Los datos se eliminarán del servidor.</p>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="background:#fee2e2;border:1.5px solid #fca5a5;border-radius:12px;padding:12px 13px">
+            <div style="font-size:13px;font-weight:700;color:#b91c1c;margin-bottom:3px">🧺 Ventas registradas</div>
+            <div style="font-size:11px;color:#b91c1c;opacity:.8;margin-bottom:10px" id="cntVentas">Cargando...</div>
+            <button class="btn danger" style="font-size:13px;padding:10px" id="btnBorrarVentas" onclick="borrarVentas()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6m4-6v6"/><path d="M9 6V4h6v2"/></svg>
+              Borrar todas las ventas
+            </button>
+          </div>
+          <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:12px 13px">
+            <div style="font-size:13px;font-weight:700;color:#c2410c;margin-bottom:3px">🥚 Conteos de huevo</div>
+            <div style="font-size:11px;color:#c2410c;opacity:.8;margin-bottom:10px" id="cntConteos">Cargando...</div>
+            <button class="btn" style="background:linear-gradient(135deg,#c2410c,#ea580c);color:#fff;box-shadow:0 4px 14px rgba(194,65,12,.3);font-size:13px;padding:10px;width:100%;border-radius:11px;border:none;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px" id="btnBorrarConteos" onclick="borrarConteos()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6m4-6v6"/><path d="M9 6V4h6v2"/></svg>
+              Borrar todos los conteos
+            </button>
+          </div>
+          <button class="btn danger" style="font-size:13px;padding:11px" id="btnBorrarTodo" onclick="borrarTodo()">
+            ⚠️ Borrar ventas Y conteos
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── TAB 6: MERMA ── -->
+    <div class="sec" id="s6">
+      <!-- Resumen total merma -->
+      <div class="merma-total-bar" id="mermaTotalBar">
+        <div>
+          <div style="font-size:10px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.5px">🥚 Total merma registrada</div>
+          <div style="font-family:'Fraunces',serif;font-size:26px;font-weight:700" id="mermaTotalHuevos">0 huevos</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:12px;font-weight:700" id="mermaTotalKg">0.0 kg</div>
+          <div style="font-size:10px;opacity:.8;margin-top:2px" id="mermaTotalRegistros">0 registros</div>
+        </div>
+      </div>
+
+      <!-- Formulario -->
+      <div class="card">
+        <div class="card-title"><div class="icon" style="background:linear-gradient(135deg,#fca5a5,#f87171)">🪣</div> Registrar merma</div>
+        <div class="frow">
+          <label>Tipo de huevo</label>
+          <div class="tipo-selector">
+            <button class="tipo-btn rojo active" id="btnMermaTipoRojo" onclick="selMermaTipo('rojo')">🔴 Huevo Rojo</button>
+            <button class="tipo-btn azul" id="btnMermaTipoAzul" onclick="selMermaTipo('azul')">🔵 Huevo Azul</button>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="frow"><label>Cantidad (huevos)</label><input id="mCantidad" type="number" inputmode="numeric" min="0" placeholder="Ej: 3"/></div>
+          <div class="frow"><label>Peso (kg)</label><input id="mPeso" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ej: 0.18" oninput="calcMerma()"/></div>
+        </div>
+        <div class="frow"><label>Motivo (opcional)</label><input id="mMotivo" placeholder="Ej: Se cayó el cartón, huevo roto..."/></div>
+        <div style="background:#fee2e2;border:1.5px solid #fca5a5;border-radius:11px;padding:10px 13px;margin-bottom:11px;font-size:13px;color:#b91c1c;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:600">🪣 Pérdida estimada</span>
+          <span id="mermaValorEst" style="font-family:'Fraunces',serif;font-weight:700">$0.00</span>
+        </div>
+        <button class="btn danger" id="btnMerma" onclick="addMerma()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>
+          Registrar merma
+        </button>
+      </div>
+
+      <!-- Lista mermas -->
+      <div class="card">
+        <div class="card-title"><div class="icon" style="background:linear-gradient(135deg,#fca5a5,#f87171)">📋</div> Historial de mermas</div>
+        <div id="mermaList"><div class="empty"><div class="empty-icon">🥚</div>Sin mermas registradas</div></div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab a" onclick="st(0,this)">
+      <svg viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.3 2.3c-.63.63-.18 1.7.71 1.7H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg>
+      Venta
+    </button>
+    <button class="tab" onclick="st(1,this)">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Corrales
+    </button>
+    <button class="tab" onclick="st(2,this)">
+      <svg viewBox="0 0 24 24"><path d="M19 14 12 21m0 0-7-7m7 7V3"/></svg>
+      Gastos
+    </button>
+    <button class="tab" onclick="st(6,this)">
+      <svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+      Merma
+    </button>
+    <button class="tab" id="tabDeudas" onclick="st(5,this)" style="position:relative">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      Deudas
+      <span id="deudasBadge" style="display:none;position:absolute;top:5px;right:8px;background:#dc2626;color:#fff;border-radius:50%;width:14px;height:14px;font-size:8px;font-weight:700;align-items:center;justify-content:center">!</span>
+    </button>
+    <button class="tab" onclick="st(3,this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Resumen
+    </button>
+    <button class="tab" onclick="st(4,this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.3 4.3c.43-1.76 2.93-1.76 3.35 0a1.72 1.72 0 0 0 2.57 1.07c1.54-.94 3.31.83 2.37 2.37a1.72 1.72 0 0 0 1.07 2.57c1.76.43 1.76 2.93 0 3.35a1.72 1.72 0 0 0-1.07 2.57c.94 1.54-.83 3.31-2.37 2.37a1.72 1.72 0 0 0-2.57 1.07c-.43 1.76-2.93 1.76-3.35 0a1.72 1.72 0 0 0-2.57-1.07c-1.54.94-3.31-.83-2.37-2.37A1.72 1.72 0 0 0 4.3 13.65c-1.76-.43-1.76-2.93 0-3.35A1.72 1.72 0 0 0 5.37 7.73C4.43 6.19 6.2 4.42 7.73 5.36a1.72 1.72 0 0 0 2.57-1.07z"/></svg>
+      Config
+    </button>
+  </div>
+</div><!-- /app -->
+
+<!-- MODAL PAGO DEUDA -->
+<div class="modal-bg" id="pagoModal" style="display:none" onclick="closePagoModal(event)">
+  <div class="modal">
+    <div class="modal-title">💳 Registrar pago<button class="modal-close" onclick="closePagoModal()">✕</button></div>
+    <div id="pagoDeudaInfo" style="background:var(--rojo-pale);border:1.5px solid #fca5a5;border-radius:11px;padding:11px 13px;margin-bottom:12px;font-size:13px;color:#b91c1c"></div>
+    <div class="frow"><label>Monto que pagó ($)</label><input id="pagoMonto" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Ej: 100" oninput="calcPagoRestante()"/></div>
+    <div id="pagoRestanteTag" class="ptag naranja" style="display:none;margin-bottom:12px"><span>Restante</span><span id="pagoRestante" style="font-family:'Fraunces',serif"></span></div>
+    <button class="btn success" onclick="guardarPago()">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+      Confirmar pago
+    </button>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="corralModal" style="display:none" onclick="closeCorralModal(event)">
+  <div class="modal">
+    <div class="modal-title"><span id="corralModalTitle">➕ Nuevo corral</span><button class="modal-close" onclick="closeCorralModal()">✕</button></div>
+    <div class="frow"><label>Emoji del corral</label><input id="cEmoji" placeholder="Ej: 🐔 🌻 🔵" maxlength="4" style="font-size:22px;text-align:center"/></div>
+    <div class="frow"><label>Nombre del corral</label><input id="cNombre" placeholder="Ej: Lote Norte, Corral 7..."/></div>
+    <div class="frow">
+      <label>Color identificador</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="color" id="cColor" value="#e8c97a" style="width:52px;height:40px;padding:2px;cursor:pointer;flex-shrink:0"/>
+        <div id="cColorPreview" style="flex:1;height:40px;border-radius:10px;border:2px solid var(--crema-mid);transition:background .2s"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn primary" style="flex:1" onclick="guardarCorral()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+        Guardar corral
+      </button>
+      <button class="btn danger sm" id="btnEliminarCorral" onclick="eliminarCorral()" style="display:none">🗑️</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDICIÓN VENTA -->
+<div class="modal-bg" id="editModal" style="display:none" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title">✏️ Editar venta<button class="modal-close" onclick="closeEditModal()">✕</button></div>
+    <div class="frow"><label>Cliente</label><input id="eCl" placeholder="Cliente"/></div>
+    <div class="frow"><label>Kilos</label><input id="eQty" type="number" inputmode="decimal" min="0.1" step="0.1" oninput="calcEdit()"/></div>
+    <div class="frow"><label>Descuento / Recargo (%)</label><input id="ePct" type="number" inputmode="numeric" min="-100" max="100" placeholder="0 (neg. = recargo)" oninput="calcEdit()"/></div>
+    <div class="ptag azul" style="margin-bottom:14px"><span>Nuevo total</span><span id="eTotal" style="font-family:'Fraunces',serif">$0.00</span></div>
+    <button class="btn primary" onclick="saveEdit()">Guardar cambios</button>
+  </div>
+</div>
+
+
+
+<!-- POPUP DÍA CALENDARIO -->
+<div class="day-popup" id="dayPopup" style="display:none">
+  <button class="day-popup-close" onclick="document.getElementById('dayPopup').style.display='none'">✕</button>
+  <div id="dayPopupContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Base de datos: Google Sheets vía Apps Script
+const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+let PRECIO = 50;       // precio huevo ROJO ($/kg)
+let PRECIO_AZUL = 70;  // precio huevo AZUL ($/kg)
+let userName = '';
+let dOn = false, sOn = false;
+let tipoHuevo = 'rojo'; // 'rojo' | 'azul'
+let pagoMode = 'contado'; // 'contado' | 'acuenta' | 'fiado'
+let descuentos = {};
+let allDeudas = [];
+let deudaFiltroActual = 'pendiente';
+let pagandoDeudaId = null;
+// Corrales: guardados en localStorage para persistencia local
+const CORRALES_DEFAULT = [
+  { id:'lote0', nombre:'Lote 0',  color:'#e8c97a', emoji:'🌾' },
+  { id:'lote1', nombre:'Lote 1',  color:'#f97316', emoji:'🍊' },
+  { id:'lote2', nombre:'Lote 2',  color:'#84cc16', emoji:'🌿' },
+  { id:'lote3', nombre:'Lote 3',  color:'#06b6d4', emoji:'💧' },
+  { id:'lote4', nombre:'Lote 4',  color:'#a855f7', emoji:'🌸' },
+  { id:'azul',  nombre:'Lote Azul', color:'#3b82f6', emoji:'🫐' },
+];
+let CORRALES = JSON.parse(localStorage.getItem('hv_corrales') || 'null') || CORRALES_DEFAULT.map(c=>({...c}));
+function saveCorralesToStorage() { localStorage.setItem('hv_corrales', JSON.stringify(CORRALES)); }
+let allVentas = [], allGastos = [], allCortes = [], allConteos = [], allMermas = [];
+let mermasTipo = 'rojo'; // tipo seleccionado en el formulario de merma
+let editingId = null, editingCorralId = null;
+let conteoModificado = false; // flag: el usuario tiene datos sin guardar en el formulario de conteo
+let calYear = new Date().getFullYear();
+let pollingInterval = null;
+
+const fmt = n => '$' + parseFloat(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const fmtN = n => parseFloat(n).toFixed(1).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+// Fecha local del dispositivo en formato YYYY-MM-DD (evita desfase UTC)
+const localDate = (d = new Date()) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+};
+const localISO = (d = new Date()) => {
+  const y = d.getFullYear();
+  const mo = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  const h = String(d.getHours()).padStart(2,'0');
+  const mi = String(d.getMinutes()).padStart(2,'0');
+  const s = String(d.getSeconds()).padStart(2,'0');
+  return `${y}-${mo}-${day}T${h}:${mi}:${s}`;
+};
+
+// ─── SETUP ──────────────────────────────────────────────────
+function checkSetup() {
+  const n = document.getElementById('setupName').value.trim();
+  const btn = document.getElementById('setupBtn');
+  btn.disabled = !n; btn.style.opacity = n ? '1' : '.5';
+}
+function doSetup() {
+  const n = document.getElementById('setupName').value.trim();
+  if (!n) return;
+  userName = n; localStorage.setItem('hv_user', n);
+  document.getElementById('setupOverlay').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'flex';
+  document.getElementById('userLabel').textContent = n;
+  initApp();
+}
+function resetCfg() {
+  if (!confirm('¿Cambiar tu nombre?')) return;
+  localStorage.removeItem('hv_user'); location.reload();
+}
+
+// ─── GOOGLE APPS SCRIPT CONFIG ──────────────────────────────
+const GS_URL = 'https://script.google.com/macros/s/AKfycbzGsPNdOAqnD1TUcjYpJYMTa7vm7OZE0Ijc9ufXH55t9v1P1-PmJY7Cc5PDypCxKytx/exec';
+
+// Todo via GET para evitar CORS con Apps Script.
+// Las escrituras van en el param "d" (JSON codificado).
+async function gsCall(params = {}) {
+  const url = new URL(GS_URL);
+  Object.entries(params).forEach(([k, v]) =>
+    url.searchParams.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v))
+  );
+  const r = await fetch(url.toString());
+  if (!r.ok) throw new Error('Error HTTP ' + r.status);
+  const data = await r.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+const gsGet = gsCall;
+async function gsPost(body = {}) {
+  return gsCall({ action: body.action, d: JSON.stringify(body) });
+}
+
+// Alias de config (mantiene la misma interfaz que antes)
+async function sbGetConfig() {
+  try {
+    const data = await gsGet({ action: 'getConfig' });
+    return { precio: data.precio || 50, precio_azul: data.precio_azul || 70, descuentos: data.descuentos || {} };
+  } catch(e) { console.error('getConfig:', e); return { precio: 50, precio_azul: 70, descuentos: {} }; }
+}
+
+async function sbSetConfig(campos) {
+  try {
+    await gsPost({ action: 'setConfig', ...campos });
+    return { ok: true };
+  } catch(e) { return { ok: false, error: e.message }; }
+}
+
+// ─── INIT ───────────────────────────────────────────────────
+function initApp() {
+  setDot(false);
+  setTodayDate();
+  renderUI();   // renderizar de inmediato con datos vacíos
+  loadAll();    // luego cargar de la API en background
+  pollingInterval = setInterval(loadAll, 15000);
+}
+
+function setTodayDate() {
+  const today = localDate();
+  document.getElementById('conteoFecha').value = today;
+}
+
+function renderUI() {
+  document.getElementById('precioBadge').textContent = '🔴' + fmt(PRECIO) + ' 🔵' + fmt(PRECIO_AZUL);
+  const el = document.getElementById('precioActualBig'); if(el) el.textContent = fmt(PRECIO);
+  calc();
+  updDL();
+  rVH(); rG();
+  rStock();
+  if (!conteoModificado) rCorralesInputs();
+  rCorralesList();
+  rConteosHist();
+  rSaldosResumen();
+  rDeudasBadge();
+  if (document.getElementById('s3').classList.contains('on')) rRes();
+  if (document.getElementById('s4').classList.contains('on')) rCfg();
+  if (document.getElementById('s5').classList.contains('on')) rDeudas();
+  if (document.getElementById('s6').classList.contains('on')) rMermas();
+}
+
+async function loadAll() {
+  try {
+    const data = await gsGet({ action: 'getAll' });
+    PRECIO      = data.config?.precio || 50;
+    PRECIO_AZUL = data.config?.precio_azul || 70;
+    descuentos  = data.config?.descuentos || {};
+    // Normalizar datos que vienen de Google Sheets
+    // normFecha: preserva la parte de fecha local sin convertir a UTC
+    const normFecha = f => {
+      if (!f) return '';
+      let d;
+      if (f instanceof Date) {
+        d = f; // Date object de Sheets → usar hora local
+      } else {
+        const s = String(f).trim();
+        // Ya es ISO local sin timezone: YYYY-MM-DDTHH:MM:SS (sin Z ni +)
+        if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s) && !s.endsWith('Z') && !/[+-]\d{2}:\d{2}$/.test(s)) {
+          return s;
+        }
+        // Solo fecha YYYY-MM-DD
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        // Intentar parsear (UTC strings con Z, otros formatos)
+        d = new Date(s);
+        if (isNaN(d)) return s; // No parseable → devolver tal cual
+      }
+      // Convertir a hora LOCAL del dispositivo
+      const y  = d.getFullYear();
+      const mo = String(d.getMonth()+1).padStart(2,'0');
+      const dy = String(d.getDate()).padStart(2,'0');
+      const h  = String(d.getHours()).padStart(2,'0');
+      const mi = String(d.getMinutes()).padStart(2,'0');
+      const sc = String(d.getSeconds()).padStart(2,'0');
+      return `${y}-${mo}-${dy}T${h}:${mi}:${sc}`;
+    };
+    const normNum  = n => { const p = parseFloat(n); return isNaN(p) ? 0 : p; };
+    const normBool = b => b === true || String(b).toUpperCase() === 'TRUE';
+
+    allVentas  = (data.ventas  || []).map(v => ({
+      ...v,
+      cancelada: normBool(v.cancelada),
+      kilos:     normNum(v.kilos),
+      total:     normNum(v.total),
+      descuento: normNum(v.descuento),
+      precio_kg: normNum(v.precio_kg),
+      fecha:     normFecha(v.fecha),
+    }));
+    allGastos  = (data.gastos  || []).map(g => ({
+      ...g,
+      concepto: g.concepto || g.Concepto || g.descripcion || g.Descripcion || '(sin concepto)',
+      monto: normNum(g.monto || g.Monto || g.cantidad || 0),
+      fecha: normFecha(g.fecha || g.Fecha),
+    }));
+    allConteos = (data.conteos || []).map(c => ({
+      ...c,
+      peso_kg:      normNum(c.peso_kg),
+      peso_kg_azul: normNum(c.peso_kg_azul),
+      totalHuevos:  normNum(c.totalHuevos),
+      fecha: String(c.fecha||'').slice(0,10), // conteos solo usan fecha YYYY-MM-DD
+    }));
+    allCortes  = (data.cortes  || []).map(c => ({
+      ...c,
+      ing:    normNum(c.ing),
+      gst:    normNum(c.gst),
+      nt:     normNum(c.nt),
+      nv:     normNum(c.nv),
+      kgRec:  normNum(c.kgRec),
+      fecha:  normFecha(c.fecha),
+    }));
+    allDeudas  = (data.deudas  || []).map(d => ({
+      ...d,
+      total_original: normNum(d.total_original),
+      pagado:         normNum(d.pagado),
+      pendiente:      normNum(d.pendiente),
+      kilos:          normNum(d.kilos),
+      precio_kg:      normNum(d.precio_kg),
+      fecha:          normFecha(d.fecha),
+    }));
+    allMermas  = (data.mermas  || []).map(m => ({
+      ...m,
+      cantidad: normNum(m.cantidad),
+      peso_kg:  normNum(m.peso_kg),
+      fecha:    normFecha(m.fecha),
+    }));
+    setDot(true);
+    renderUI();
+    checkYearlyCleanup();
+  } catch(e) {
+    console.error('loadAll error:', e);
+    setDot(false);
+    renderUI();
+  }
+}
+
+function setDot(on) {
+  document.getElementById('dotStatus').classList.toggle('on', on);
+  const banner = document.getElementById('connBanner');
+  if (banner) banner.style.display = on ? 'none' : 'block';
+}
+
+async function testConexionSilent() {
+  const banner = document.getElementById('connBanner');
+  if (banner) banner.textContent = '⏳ Reintentando conexión...';
+  await loadAll();
+}
+
+// ─── STOCK ──────────────────────────────────────────────────
+function calcStockRojo() {
+  const totalKgRojo = allConteos.reduce((a, c) => a + parseFloat(c.peso_kg || 0), 0);
+  const vendidoRojo = allVentas.filter(v => !v.cancelada && (v.tipo_huevo||'rojo')==='rojo').reduce((a, v) => a + parseFloat(v.kilos||0), 0);
+  const mermaRojo   = allMermas.filter(m => (m.tipo_huevo||'rojo')==='rojo').reduce((a, m) => a + parseFloat(m.peso_kg||0), 0);
+  return Math.max(0, totalKgRojo - vendidoRojo - mermaRojo);
+}
+function calcStockAzul() {
+  const totalKgAzul = allConteos.reduce((a, c) => {
+    if (c.peso_kg_azul !== undefined && c.peso_kg_azul !== null && c.peso_kg_azul !== '') {
+      return a + parseFloat(c.peso_kg_azul || 0);
+    }
+    const corralesObj = JSON.parse(c.corrales||'{}');
+    const totalHuevos = parseInt(c.totalHuevos||0) || 1;
+    const huevosAzul = parseInt(corralesObj['azul']||0);
+    const fracAzul = totalHuevos > 0 ? huevosAzul / totalHuevos : 0;
+    return a + (parseFloat(c.peso_kg||0) + parseFloat(c.peso_kg_azul_legacy||0)) * fracAzul;
+  }, 0);
+  const vendidoAzul = allVentas.filter(v => !v.cancelada && v.tipo_huevo==='azul').reduce((a, v) => a + parseFloat(v.kilos||0), 0);
+  const mermaAzul   = allMermas.filter(m => m.tipo_huevo==='azul').reduce((a, m) => a + parseFloat(m.peso_kg||0), 0);
+  return Math.max(0, totalKgAzul - vendidoAzul - mermaAzul);
+}
+function calcStock() {
+  return calcStockRojo() + calcStockAzul();
+}
+
+function rStock() {
+  const stockRojo = calcStockRojo();
+  const stockAzul = calcStockAzul();
+  const isLowRojo = stockRojo < 10;
+  const isLowAzul = stockAzul < 5;
+
+  const sc = document.getElementById('stockCard');
+  if (sc) sc.classList.toggle('stock-low', isLowRojo && isLowAzul);
+  const sc2 = document.getElementById('stockCard2');
+  if (sc2) sc2.classList.toggle('stock-low', isLowRojo && isLowAzul);
+
+  const totalKgRec = allConteos.reduce((a, c) => a + parseFloat(c.peso_kg||0), 0);
+  const totalKgAzulRec = allConteos.reduce((a, c) => a + parseFloat(c.peso_kg_azul||0), 0);
+  const totalKgVendido = allVentas.filter(v => !v.cancelada).reduce((a, v) => a + parseFloat(v.kilos||0), 0);
+  const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setEl('stockValRojo',  fmtN(stockRojo) + ' kg');
+  setEl('stockValAzul',  fmtN(stockAzul) + ' kg');
+  setEl('stockValRojo2', fmtN(stockRojo) + ' kg');
+  setEl('stockValAzul2', fmtN(stockAzul) + ' kg');
+  const subTxt = `🔴 Rec: ${fmtN(totalKgRec)}kg · 🔵 Rec: ${fmtN(totalKgAzulRec)}kg · Vend: ${fmtN(totalKgVendido)}kg`;
+  setEl('stockSub',  subTxt);
+  setEl('stockSub2', subTxt);
+
+  const br = document.getElementById('stockBadgeRojo');
+  const ba = document.getElementById('stockBadgeAzul');
+  if (br) { br.textContent = '🔴 ' + fmtN(stockRojo) + ' kg'; br.style.background = isLowRojo ? 'rgba(185,28,28,.7)' : 'rgba(185,28,28,.5)'; }
+  if (ba) { ba.textContent = '🔵 ' + fmtN(stockAzul) + ' kg'; ba.style.background = isLowAzul ? 'rgba(29,78,216,.7)' : 'rgba(29,78,216,.5)'; }
+}
+
+// ─── TABS ───────────────────────────────────────────────────
+function st(i, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('a'));
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  el.classList.add('a');
+  document.getElementById('s'+i).classList.add('on');
+  if (i === 1) { rCorralesInputs(); rCorralesList(); rConteosHist(); }
+  if (i === 3) rRes();
+  if (i === 4) rCfg();
+  if (i === 5) rDeudas();
+  if (i === 6) rMermas();
+}
+
+// ─── TIPO HUEVO ─────────────────────────────────────────────
+function selTipo(tipo) {
+  tipoHuevo = tipo;
+  document.getElementById('btnTipoRojo').className = 'tipo-btn rojo' + (tipo==='rojo'?' active':'');
+  document.getElementById('btnTipoAzul').className = 'tipo-btn azul' + (tipo==='azul'?' active':'');
+  calc();
+}
+function getPrecioActual() { return tipoHuevo === 'azul' ? PRECIO_AZUL : PRECIO; }
+
+// ─── PAGO MODE ───────────────────────────────────────────────
+function selPago(modo) {
+  pagoMode = modo;
+  ['contado','acuenta','fiado'].forEach(m => {
+    document.getElementById('pm'+m.charAt(0).toUpperCase()+m.slice(1)).className = 'pago-mode-btn ' + m + (m===modo?' active':'');
+  });
+  document.getElementById('acobraRow').style.display = modo==='acuenta' ? 'block' : 'none';
+  if (modo !== 'acuenta') { const a=document.getElementById('anticipo'); if(a) a.value=''; }
+  calc();
+}
+
+// ─── FORM VENTA ─────────────────────────────────────────────
+function tgD() { dOn=!dOn; document.getElementById('swD').classList.toggle('on',dOn); document.getElementById('dmn').style.display=dOn?'block':'none'; calc(); }
+function tgS() { sOn=!sOn; document.getElementById('swS').classList.toggle('on',sOn); }
+function onCl() { updDL(); calc(); }
+function calc() {
+  const q = parseFloat(document.getElementById('qty').value)||0, base = q*getPrecioActual();
+  const cl = document.getElementById('cl').value.trim().toLowerCase();
+  let pct = dOn ? (parseFloat(document.getElementById('dpct').value)||0) : (descuentos[cl]||0);
+  const totalConDesc = base*(1-pct/100);
+  document.getElementById('pt').textContent = fmt(base);
+  const pdb = document.getElementById('pdb');
+  const pdbLabel = document.getElementById('pdbLabel');
+  if (pct !== 0) {
+    pdb.style.display='flex';
+    document.getElementById('pd').textContent = fmt(totalConDesc);
+    if (pct < 0) {
+      // Recargo
+      pdb.className='ptag naranja';
+      if(pdbLabel) pdbLabel.textContent = 'Con recargo (+'+Math.abs(pct)+'%)';
+    } else {
+      // Descuento
+      pdb.className='ptag verde';
+      if(pdbLabel) pdbLabel.textContent = 'Con descuento ('+pct+'% off)';
+    }
+  } else {
+    pdb.style.display='none';
+  }
+  // Show deuda info
+  const anticipo = pagoMode==='acuenta' ? (parseFloat(document.getElementById('anticipo')?.value)||0) : (pagoMode==='fiado' ? 0 : totalConDesc);
+  const pendiente = Math.max(0, totalConDesc - anticipo);
+  const ptb = document.getElementById('ptb');
+  if (pagoMode==='fiado') {
+    ptb.className='ptag'; ptb.style.background='#fee2e2'; ptb.style.borderColor='#fca5a5'; ptb.style.color='#b91c1c';
+    ptb.querySelector('span:first-child').textContent='Total fiado';
+  } else if (pagoMode==='acuenta') {
+    ptb.className='ptag'; ptb.style.background='#fffbeb'; ptb.style.borderColor='#fcd34d'; ptb.style.color='#d97706';
+    ptb.querySelector('span:first-child').textContent='Total · Queda pendiente: '+fmt(pendiente);
+  } else {
+    ptb.className='ptag azul'; ptb.style.background=''; ptb.style.borderColor=''; ptb.style.color='';
+    ptb.querySelector('span:first-child').textContent='Total a cobrar';
+  }
+}
+function updDL() {
+  const dl = document.getElementById('cll'); dl.innerHTML='';
+  [...new Set([...allVentas.map(v=>v.cliente),...Object.keys(descuentos)])].forEach(n=>{const o=document.createElement('option');o.value=n;dl.appendChild(o);});
+}
+
+// ─── VENTA ──────────────────────────────────────────────────
+async function addVenta() {
+  const cl=document.getElementById('cl').value.trim(), q=parseFloat(document.getElementById('qty').value);
+  if (!cl) { toast('⚠️ Ingresa el cliente'); return; }
+  if (!q||q<=0) { toast('⚠️ Ingresa cantidad válida'); return; }
+  const stockRojo = calcStockRojo(), stockAzul = calcStockAzul();
+  const stockActual = tipoHuevo === 'azul' ? stockAzul : stockRojo;
+  const nombreTipo = tipoHuevo === 'azul' ? 'Azul 🔵' : 'Rojo 🔴';
+  if (stockActual === 0 && allConteos.length === 0) {
+    if (!confirm('No se pudo verificar el stock (sin conexión). ¿Registrar la venta de todas formas?')) return;
+  } else if (q > stockActual + 0.01) {
+    if (!confirm(`Solo hay ${fmtN(stockActual)} kg de Huevo ${nombreTipo} disponibles. ¿Continuar de todas formas?`)) return;
+  }
+  const precioUsado = getPrecioActual();
+  let pct = dOn ? (parseFloat(document.getElementById('dpct').value)||0) : (descuentos[cl.toLowerCase()]||0);
+  const totalFull = q*precioUsado*(1-pct/100);
+  const anticipo = pagoMode==='acuenta' ? (parseFloat(document.getElementById('anticipo')?.value)||0) : (pagoMode==='fiado' ? 0 : totalFull);
+  const pendiente = Math.max(0, totalFull - anticipo);
+  // Si es fiado o acuenta, el total cobrado es solo el anticipo
+  const totalCobrado = pagoMode === 'contado' ? totalFull : anticipo;
+  const btn = document.getElementById('btnVenta');
+  const ventaLabel = '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> Registrar venta';
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> Guardando...';
+  try {
+    if (sOn&&cl&&pct>0) { descuentos[cl.toLowerCase()]=pct; await sbSetConfig({descuentos}); }
+    const ventaId = 'v_' + Date.now();
+    await gsPost({
+      action: 'addVenta',
+      id: ventaId,
+      cliente: cl, kilos: q, descuento: pct, total: totalCobrado, precio_kg: precioUsado,
+      tipo_huevo: tipoHuevo, pago_mode: pagoMode,
+      usuario: userName, fecha: localISO(), cancelada: false
+    });
+    // Crear deuda si aplica
+    if (pagoMode !== 'contado' && pendiente > 0) {
+      await gsPost({
+        action: 'addDeuda',
+        cliente: cl, total_original: totalFull, pagado: anticipo, pendiente,
+        kilos: q, tipo_huevo: tipoHuevo, precio_kg: precioUsado,
+        usuario: userName, fecha: localISO(),
+        estado: pagoMode==='fiado' ? 'pendiente' : 'parcial',
+        pagos: JSON.stringify(anticipo > 0 ? [{monto: anticipo, fecha: localISO(), usuario: userName, nota:'Anticipo inicial'}] : [])
+      });
+    }
+    document.getElementById('cl').value=''; document.getElementById('qty').value=''; document.getElementById('dpct').value='';
+    const antEl=document.getElementById('anticipo'); if(antEl) antEl.value='';
+    if(dOn)tgD(); if(sOn){sOn=false;document.getElementById('swS').classList.remove('on');}
+    if(pagoMode!=='contado') selPago('contado');
+    calc();
+    const modeLabel = pagoMode==='fiado'?'(Fiado 🔴)':pagoMode==='acuenta'?'(A cuenta 💛)':'';
+    toast('✅ Venta '+nombreTipo+' '+modeLabel+' — '+fmt(totalFull)); loadAll();
+  } catch(e) { toast('❌ Error de red: ' + e.message); }
+  btn.disabled=false; btn.innerHTML=ventaLabel;
+}
+async function cancelarVenta(id) {
+  if (!confirm('¿Cancelar esta venta? El stock se devolverá.')) return;
+  try {
+    const venta = allVentas.find(v => v.id == id);
+    await gsPost({ action: 'updateVenta', id, cancelada: true });
+
+    // Si era fiado o a cuenta, buscar y eliminar la deuda asociada
+    if (venta && venta.pago_mode && venta.pago_mode !== 'contado') {
+      const ventaFecha = (venta.fecha || '').slice(0, 10);
+      const deudaAsociada = allDeudas.find(d =>
+        String(d.cliente||'').toLowerCase() === String(venta.cliente||'').toLowerCase() &&
+        parseFloat(d.kilos||0) === parseFloat(venta.kilos||0) &&
+        (d.fecha||'').slice(0,10) === ventaFecha &&
+        d.estado !== 'pagado'
+      );
+      if (deudaAsociada) {
+        await gsPost({ action: 'updateDeuda', id: deudaAsociada.id, estado: 'cancelada', pendiente: 0 });
+      }
+    }
+
+    toast('🚫 Venta cancelada · stock restituido');
+    loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+}
+function abrirEdit(id) {
+  const v = allVentas.find(x=>x.id==id); if (!v) return;
+  editingId=id;
+  document.getElementById('eCl').value=v.cliente||'';
+  document.getElementById('eQty').value=v.kilos||'';
+  document.getElementById('ePct').value=v.descuento||0;
+  calcEdit();
+  document.getElementById('editModal').style.display='flex';
+}
+function getPrecioDeVenta(id) { const v=allVentas.find(x=>x.id==id); if(!v) return PRECIO; return parseFloat(v.precio_kg)||(v.tipo_huevo==='azul'?PRECIO_AZUL:PRECIO); }
+function calcEdit() { const q=parseFloat(document.getElementById('eQty').value)||0,pct=parseInt(document.getElementById('ePct').value)||0; document.getElementById('eTotal').textContent=fmt(q*getPrecioDeVenta(editingId)*(1-pct/100)); }
+function closeEditModal() { document.getElementById('editModal').style.display='none'; editingId=null; }
+function closeModal(e) { if(e.target.classList.contains('modal-bg')) { closeEditModal(); } }
+async function saveEdit() {
+  const cl=document.getElementById('eCl').value.trim(), q=parseFloat(document.getElementById('eQty').value), pct=parseInt(document.getElementById('ePct').value)||0;
+  if (!cl||!q||q<=0) { toast('⚠️ Completa los campos'); return; }
+  const precio=getPrecioDeVenta(editingId); const vOrig=allVentas.find(x=>x.id==editingId);
+  try {
+    await gsPost({ action:'updateVenta', id:editingId, cliente:cl, kilos:q, descuento:pct, total:q*precio*(1-pct/100), precio_kg:precio, tipo_huevo:vOrig?.tipo_huevo||'rojo', usuario:userName });
+    closeEditModal(); toast('✏️ Venta actualizada'); loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+}
+function rVH() {
+  const hoy = localDate();
+  const list = allVentas.filter(v => v.fecha && v.fecha.slice(0,10) === hoy);
+  const el=document.getElementById('vhl');
+  const totalHoy=list.filter(v=>!v.cancelada).reduce((a,v)=>a+parseFloat(v.total||0),0);
+  document.getElementById('ventasHoyTotal').textContent=totalHoy>0?fmt(totalHoy):'';
+  if (!list.length) { el.innerHTML='<div class="empty"><div class="empty-icon">🥚</div>Sin ventas hoy</div>'; return; }
+  el.innerHTML=list.slice().reverse().map(v=>{
+    const esTipoAzul = v.tipo_huevo === 'azul';
+    const tipoBadge = esTipoAzul
+      ? `<span style="display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:4px">🔵 Azul $70</span>`
+      : `<span style="display:inline-block;background:#fee2e2;color:#b91c1c;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:4px">🔴 Rojo $50</span>`;
+    return `
+    <div class="venta-item ${v.cancelada?'cancelada':''}">
+      <div class="vi-top">
+        <div><div class="vi-name">${v.cliente}${tipoBadge}</div><div class="vi-detail">${v.kilos}kg${v.descuento!==0?(v.descuento<0?' · +'+Math.abs(v.descuento)+'% recargo':' · '+v.descuento+'% desc'):''} · ${fmt(v.precio_kg||PRECIO)}/kg</div><div class="vi-user">${v.usuario||''}</div></div>
+        <div class="vi-amount">${fmt(v.total)}</div>
+      </div>
+      ${!v.cancelada?`<div class="vi-actions"><button class="vi-btn edit" onclick="abrirEdit('${v.id}')">✏️ Editar</button><button class="vi-btn cancel-v" onclick="cancelarVenta('${v.id}')">🚫 Cancelar</button></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ─── CORRALES ───────────────────────────────────────────────
+function rCorralesInputs() {
+  const fecha = document.getElementById('conteoFecha').value;
+  const existente = allConteos.find(c => c.fecha && c.fecha.slice(0,10) === fecha);
+  const conteoPrevio = existente ? (JSON.parse(existente.corrales || '{}')) : {};
+
+  // Indicador de fecha
+  const hoy = localDate();
+  const ayer = localDate(new Date(Date.now()-86400000));
+  const ind = document.getElementById('fechaIndicador');
+  if (ind) {
+    let txt = '', clr = 'var(--text-light)';
+    if (fecha === hoy) txt = '📅 Hoy';
+    else if (fecha === ayer) txt = '📅 Ayer';
+    else if (fecha < hoy) { txt = `📅 ${diasAtras(fecha)} días atrás`; }
+    else if (fecha > hoy) { txt = '⚠️ Fecha futura'; }
+    if (existente) { txt += (txt ? ' · ' : ''); txt += '✅ Ya tiene registro (editando)'; clr = 'var(--verde)'; }
+    ind.textContent = txt; ind.style.color = clr;
+  }
+
+  const el = document.getElementById('correalesInputList');
+  el.innerHTML = CORRALES.map((c,i) => `
+    <div class="corral-row-card" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:${c.color}18;border:1.5px solid ${c.color}55;border-radius:12px;padding:10px 12px">
+      <div style="width:36px;height:36px;background:${c.color};border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${c.emoji}</div>
+      <span style="font-size:14px;font-weight:700;color:var(--text);flex:1">${c.nombre}</span>
+      <input type="number" inputmode="numeric" min="0" id="cnt_${c.id}" placeholder="0" value="${conteoPrevio[c.id]||''}" oninput="calcConteo()" style="width:80px;text-align:center;padding:8px 4px;font-size:18px;font-weight:700;border:2px solid ${c.color}88;border-radius:9px;background:#fff"/>
+    </div>`).join('');
+  calcConteo();
+  if (!conteoModificado) {
+    document.getElementById('conteoPeso').value = existente ? (existente.peso_kg || '') : '';
+    const azulEl = document.getElementById('conteoPesoAzul');
+    if (azulEl) azulEl.value = existente ? (existente.peso_kg_azul || '') : '';
+    calcConteo();
+  }
+}
+
+function diasAtras(fecha) {
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const f = new Date(fecha + 'T12:00:00');
+  return Math.round((hoy - f) / 86400000);
+}
+
+function cambiarDia(delta) {
+  const el = document.getElementById('conteoFecha');
+  const d = new Date(el.value + 'T12:00:00');
+  d.setDate(d.getDate() + delta);
+  el.value = localDate(d);
+  conteoModificado = false; // cambio de fecha = nuevo formulario, resetear flag
+  rCorralesInputs();
+}
+
+function calcConteo() {
+  conteoModificado = true;
+  let total = 0;
+  let totalAzul = 0;
+  const detalles = [];
+  CORRALES.forEach(c => {
+    const el = document.getElementById('cnt_'+c.id);
+    const v = parseInt(el?.value)||0;
+    total += v;
+    if (c.id === 'azul') totalAzul = v;
+    if (v > 0) detalles.push(`${c.emoji} ${c.nombre}: <b style="color:${c.color}">${v}</b>`);
+  });
+  document.getElementById('totalHuevosLabel').textContent = total.toLocaleString();
+  const det = document.getElementById('totalHuevosDetalle');
+  if (det) det.innerHTML = detalles.length ? detalles.join(' · ') : '';
+
+  // Detalle azul
+  const azulDet = document.getElementById('azulHuevosDetalle');
+  if (azulDet) {
+    if (totalAzul > 0) {
+      azulDet.innerHTML = `🫐 Lote Azul: <b>${totalAzul} huevos</b> contados`;
+    } else {
+      azulDet.innerHTML = `<span style="opacity:.6">Sin huevos azul registrados hoy</span>`;
+    }
+  }
+
+  // Peso total combinado
+  const pesoRojo = parseFloat(document.getElementById('conteoPeso')?.value)||0;
+  const pesoAzul = parseFloat(document.getElementById('conteoPesoAzul')?.value)||0;
+  const pesoLabel = document.getElementById('pesoTotalLabel');
+  if (pesoLabel) pesoLabel.textContent = fmtN(pesoRojo + pesoAzul) + ' kg';
+}
+
+async function guardarConteo() {
+  const fecha = document.getElementById('conteoFecha').value;
+  const pesoRojo = parseFloat(document.getElementById('conteoPeso').value)||0;
+  const pesoAzul = parseFloat(document.getElementById('conteoPesoAzul').value)||0;
+  const pesoTotal = pesoRojo + pesoAzul;
+  if (!fecha) { toast('⚠️ Selecciona una fecha'); return; }
+  const corralesData = {};
+  let totalHuevos = 0;
+  CORRALES.forEach(c => {
+    const el = document.getElementById('cnt_'+c.id);
+    const v = parseInt(el?.value)||0;
+    corralesData[c.id] = v;
+    totalHuevos += v;
+  });
+  if (totalHuevos === 0 && pesoTotal === 0) { toast('⚠️ Ingresa al menos una cantidad'); return; }
+
+  const btn = document.getElementById('btnConteo');
+  const btnLabel = '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> Guardar conteo del día';
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> Guardando...';
+  try {
+    const existing = allConteos.find(c => c.fecha && c.fecha.slice(0,10) === fecha);
+    await gsPost({
+      action: 'guardarConteo',
+      id: existing ? existing.id : null,
+      fecha,
+      corrales: JSON.stringify(corralesData),
+      totalHuevos,
+      peso_kg: pesoRojo,       // solo rojo → va al stock rojo
+      peso_kg_azul: pesoAzul,  // azul → va al stock azul
+      usuario: userName
+    });
+    toast('✅ Conteo guardado · 🔴 ' + fmtN(pesoRojo) + ' kg · 🔵 ' + fmtN(pesoAzul) + ' kg');
+    conteoModificado = false;
+    loadAll();
+  } catch(e) { toast('❌ Error de red: ' + e.message); }
+  btn.disabled=false; btn.innerHTML=btnLabel;
+}
+
+function rConteosHist() {
+  const el = document.getElementById('conteosHist');
+  if (!allConteos.length) { el.innerHTML='<div class="empty"><div class="empty-icon">📦</div>Sin registros aún</div>'; return; }
+  el.innerHTML = allConteos.slice().sort((a,b)=>b.fecha?.localeCompare(a.fecha||'')).slice(0,10).map(c => {
+    const corralesObj = JSON.parse(c.corrales||'{}');
+    const detalles = CORRALES.map(cor => corralesObj[cor.id] ? `${cor.emoji} ${cor.nombre}: <b>${corralesObj[cor.id]}</b>` : null).filter(Boolean).join(' · ');
+    const pesoRojo = parseFloat(c.peso_kg||0);
+    const pesoAzul = parseFloat(c.peso_kg_azul||0);
+    const pesoTotal = pesoRojo + pesoAzul;
+    const pesoStr = pesoAzul > 0
+      ? `<span style="color:#b91c1c">🔴 ${fmtN(pesoRojo)} kg</span> + <span style="color:#1d4ed8">🔵 ${fmtN(pesoAzul)} kg</span> = <b>${fmtN(pesoTotal)} kg</b>`
+      : `<span style="color:var(--verde)">${fmtN(pesoRojo)} kg</span>`;
+    return `<div class="hist-card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-weight:700;font-size:14px">${c.fecha||''}</span>
+        <span style="font-family:'Fraunces',serif;font-weight:700;font-size:13px;color:var(--verde)">${fmtN(pesoTotal)} kg total</span>
+      </div>
+      <div style="font-size:11px;margin-bottom:3px">${pesoStr}</div>
+      <div style="font-size:11px;color:var(--text-light);line-height:1.8">${c.totalHuevos||0} huevos total</div>
+      <div style="font-size:11px;line-height:1.9">${detalles || '<span style="color:var(--text-light)">Sin detalle por lote</span>'}</div>
+      <div style="font-size:10px;color:var(--text-light);margin-top:2px">${c.usuario||''}</div>
+    </div>`;
+  }).join('');
+}
+
+
+// ─── CORRALES LIST ───────────────────────────────────────────
+function rCorralesList() {
+  // Pills en stock card
+  const pills = document.getElementById('corralesPills');
+  if (pills) {
+    pills.innerHTML = CORRALES.map(c =>
+      `<span style="background:rgba(255,255,255,.2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;color:#fff">${c.emoji} ${c.nombre}</span>`
+    ).join('');
+  }
+  // Lista de gestión en card inferior
+  const lista = document.getElementById('corralesList');
+  if (!lista) return;
+  if (!CORRALES.length) {
+    lista.innerHTML = '<div class="empty"><div class="empty-icon">🏠</div>Sin corrales. Agrega uno.</div>';
+    return;
+  }
+  lista.innerHTML = CORRALES.map((c, i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px dashed var(--crema-mid)${i===CORRALES.length-1?';border-bottom:none':''}">
+      <div style="width:34px;height:34px;background:${c.color};border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${c.emoji}</div>
+      <span style="flex:1;font-size:14px;font-weight:600;color:var(--text)">${c.nombre}</span>
+      <button class="vi-btn edit" onclick="abrirEditCorral('${c.id}')">✏️ Editar</button>
+    </div>`).join('');
+}
+
+let editingCorralIdModal = null;
+
+function abrirNuevoCorral() {
+  editingCorralIdModal = null;
+  document.getElementById('corralModalTitle').textContent = '➕ Nuevo corral';
+  document.getElementById('cEmoji').value = '';
+  document.getElementById('cNombre').value = '';
+  document.getElementById('cColor').value = '#e8c97a';
+  document.getElementById('cColorPreview').style.background = '#e8c97a';
+  document.getElementById('btnEliminarCorral').style.display = 'none';
+  document.getElementById('corralModal').style.display = 'flex';
+}
+
+function abrirEditCorral(id) {
+  const c = CORRALES.find(x => x.id === id);
+  if (!c) return;
+  editingCorralIdModal = id;
+  document.getElementById('corralModalTitle').textContent = '✏️ Editar corral';
+  document.getElementById('cEmoji').value = c.emoji;
+  document.getElementById('cNombre').value = c.nombre;
+  document.getElementById('cColor').value = c.color;
+  document.getElementById('cColorPreview').style.background = c.color;
+  document.getElementById('btnEliminarCorral').style.display = 'inline-flex';
+  document.getElementById('corralModal').style.display = 'flex';
+}
+
+function closeCorralModal(e) {
+  if (e && !e.target.classList.contains('modal-bg')) return;
+  document.getElementById('corralModal').style.display = 'none';
+  editingCorralIdModal = null;
+}
+
+function guardarCorral() {
+  const emoji = document.getElementById('cEmoji').value.trim() || '🐔';
+  const nombre = document.getElementById('cNombre').value.trim();
+  const color = document.getElementById('cColor').value;
+  if (!nombre) { toast('⚠️ Ingresa un nombre para el corral'); return; }
+
+  if (editingCorralIdModal) {
+    // Editar existente
+    const idx = CORRALES.findIndex(x => x.id === editingCorralIdModal);
+    if (idx !== -1) {
+      CORRALES[idx] = { ...CORRALES[idx], emoji, nombre, color };
+    }
+    toast('✅ Corral actualizado');
+  } else {
+    // Nuevo corral
+    const newId = 'corral_' + Date.now();
+    CORRALES.push({ id: newId, nombre, color, emoji });
+    toast('✅ Corral "' + nombre + '" agregado');
+  }
+  saveCorralesToStorage();
+  document.getElementById('corralModal').style.display = 'none';
+  editingCorralIdModal = null;
+  rCorralesList();
+  rCorralesInputs();
+}
+
+function eliminarCorral() {
+  if (!editingCorralIdModal) return;
+  const c = CORRALES.find(x => x.id === editingCorralIdModal);
+  if (!c) return;
+  if (!confirm('¿Eliminar el corral "' + c.nombre + '"? Los conteos históricos que lo incluyan no se borran.')) return;
+  CORRALES.splice(CORRALES.findIndex(x => x.id === editingCorralIdModal), 1);
+  saveCorralesToStorage();
+  document.getElementById('corralModal').style.display = 'none';
+  editingCorralIdModal = null;
+  toast('🗑️ Corral eliminado');
+  rCorralesList();
+  rCorralesInputs();
+}
+
+// ─── GASTOS ─────────────────────────────────────────────────
+async function addGasto() {
+  const d=document.getElementById('gd').value.trim(), m=parseFloat(document.getElementById('gm').value);
+  if (!d||!m||m<=0) { toast('⚠️ Completa los campos'); return; }
+  const btn=document.getElementById('btnGasto');
+  const gastoLabel='<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg> Agregar gasto';
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> Guardando...';
+  try {
+    await gsPost({
+      action: 'addGasto',
+      concepto: d, monto: m, usuario: userName, fecha: localISO()
+    });
+    document.getElementById('gd').value=''; document.getElementById('gm').value='';
+    toast('📝 Gasto registrado — '+fmt(m)); loadAll();
+  } catch(e) { toast('❌ Error de red: ' + e.message); }
+  btn.disabled=false; btn.innerHTML=gastoLabel;
+}
+async function delGasto(id) {
+  if (!confirm('¿Eliminar este gasto?')) return;
+  try {
+    await gsPost({ action: 'deleteGasto', id });
+    toast('🗑️ Eliminado'); loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+}
+function rG() {
+  const el = document.getElementById('gl');
+  if (!allGastos.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">💰</div>Sin gastos aún</div>';
+    return;
+  }
+
+  // Agrupar por semana
+  const { sd } = wk();
+  const semanas = {};
+  allGastos.forEach(g => {
+    if (!g.fecha) return;
+    const day = toLocalDay(g.fecha);
+    const key = getWeekKey(day);
+    if (!semanas[key]) semanas[key] = [];
+    semanas[key].push(g);
+  });
+
+  const keys = Object.keys(semanas).sort((a, b) => b.localeCompare(a));
+  el.innerHTML = keys.map(k => {
+    const gastosSemana = semanas[k].slice().sort((a,b) => (b.fecha||'').localeCompare(a.fecha||''));
+    const total = gastosSemana.reduce((a, g) => a + parseFloat(g.monto||0), 0);
+    const d   = new Date(k + 'T12:00:00');
+    const fin = new Date(d); fin.setDate(d.getDate() + 6);
+    const lbl = d.toLocaleDateString('es-MX',{day:'2-digit',month:'short'}) + ' – ' + fin.toLocaleDateString('es-MX',{day:'2-digit',month:'short'});
+    const esActual = k === getWeekKey(sd + 'T12:00:00') || k === sd;
+
+    return `
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding:6px 10px;background:${esActual?'linear-gradient(135deg,var(--rojo),#e74c3c)':'var(--crema-dark)'};border-radius:10px">
+          <span style="font-size:11px;font-weight:700;color:${esActual?'#fff':'var(--tierra-dark)'}">
+            ${esActual ? '📅 Esta semana' : '📅 ' + lbl}
+          </span>
+          <span style="font-family:'Fraunces',serif;font-size:13px;font-weight:700;color:${esActual?'#fff':'var(--rojo)'}">
+            -${fmt(total)}
+          </span>
+        </div>
+        ${gastosSemana.map(g => `
+          <div class="gasto-item">
+            <div>
+              <div style="font-size:14px;font-weight:600">${g.concepto}</div>
+              <div style="font-size:11px;color:var(--text-light);margin-top:2px">
+                ${g.fecha ? new Date(g.fecha + (g.fecha.length===10?'T12:00:00':'')).toLocaleDateString('es-MX',{weekday:'short',day:'2-digit',month:'short'}) : ''} · ${g.usuario||''}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+              <div class="gi-amount">${fmt(g.monto)}</div>
+              <button onclick="delGasto('${g.id}')" class="vi-btn cancel-v">🗑️</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }).join('');
+}
+
+// ─── RESUMEN ────────────────────────────────────────────────
+function wk() {
+  const n=new Date(), dow=n.getDay();
+  const s=new Date(n); s.setDate(n.getDate()-dow); s.setHours(0,0,0,0);
+  const e=new Date(s); e.setDate(s.getDate()+6); e.setHours(23,59,59,999);
+  // fechas en formato YYYY-MM-DD para comparar strings
+  const sd=localDate(s), ed=localDate(e);
+  return {s,e,dow,sd,ed};
+}
+// Convierte cualquier fecha (ISO con o sin hora) a YYYY-MM-DD local
+function toLocalDay(fechaStr) {
+  if (!fechaStr) return '';
+  // Si ya es YYYY-MM-DD sin T, regresarla directo
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fechaStr)) return fechaStr;
+  // Si tiene T, tomar solo la parte de fecha (ya es local porque localISO genera hora local)
+  return fechaStr.slice(0,10);
+}
+function rRes() {
+  const {s,e,dow,sd,ed}=wk();
+  const va=allVentas.filter(v=>!v.cancelada);
+
+  // --- Semana actual ---
+  const vaW=va.filter(v=>{ const d=toLocalDay(v.fecha); return d>=sd&&d<=ed; });
+  const gaW=allGastos.filter(g=>{ const d=toLocalDay(g.fecha); return d>=sd&&d<=ed; });
+  const coW=allConteos.filter(c=>{ const d=toLocalDay(c.fecha); return d>=sd&&d<=ed; });
+  const ti=vaW.reduce((a,v)=>a+parseFloat(v.total||0),0);
+  const tg=gaW.reduce((a,g)=>a+parseFloat(g.monto||0),0);
+  const nt=ti-tg;
+  const totalKg=coW.reduce((a,c)=>a+parseFloat(c.peso_kg||0),0);
+  const totalHv=coW.reduce((a,c)=>a+parseInt(c.totalHuevos||0),0);
+  document.getElementById('ri').textContent=fmt(ti);
+  document.getElementById('rg').textContent=fmt(tg);
+  document.getElementById('rkg').textContent=fmtN(totalKg)+' kg';
+  document.getElementById('rhv').textContent=totalHv.toLocaleString();
+  document.getElementById('rn').textContent=fmt(nt);
+  document.getElementById('rn').style.color=nt>=0?'#fff':'#fca5a5';
+
+  document.getElementById('wklbl').textContent=s.toLocaleDateString('es-MX',{day:'2-digit',month:'short'})+' – '+e.toLocaleDateString('es-MX',{day:'2-digit',month:'short'});
+  const dt=Array(7).fill(0);
+  vaW.forEach(v=>{ const d=toLocalDay(v.fecha); if(d){ const day=new Date(d+'T12:00:00').getDay(); dt[day]+=parseFloat(v.total||0); } });
+  const mx=Math.max(...dt,1);
+  document.getElementById('dchart').innerHTML=DIAS.map((nm,i)=>`
+    <div class="bar-row">
+      <div class="bar-day" style="${i===dow?'font-weight:700;color:var(--text)':''}">${nm}</div>
+      <div class="bar-wrap"><div class="bar-fill ${i===dow?'today':''}" style="width:${Math.round(dt[i]/mx*100)}%"></div></div>
+      <div class="bar-val">${dt[i]>0?fmt(dt[i]):'-'}</div>
+    </div>`).join('');
+
+  rHistCortes(); rSemanasAnt(); rCal();
+  // Resetear sección de corte — el usuario debe pedirlo explícitamente
+  document.getElementById('cortec').style.display = 'none';
+  document.getElementById('corteBtns').style.display = 'none';
+  document.getElementById('btnVerCorte').textContent = 'Ver corte';
+}
+
+// ─── SEMANAS ANTERIORES ─────────────────────────────────────
+function getWeekKey(date) {
+  const d = new Date(date); d.setHours(12,0,0,0);
+  const dow = d.getDay();
+  const sun = new Date(d); sun.setDate(d.getDate()-dow); sun.setHours(0,0,0,0);
+  return localDate(sun);
+}
+
+function rSemanasAnt() {
+  const {sd} = wk();
+  const semanas = {}; // ← declarar local para que se limpie en cada llamada
+
+  // Agrupar ventas por semana (solo semanas pasadas)
+  allVentas.filter(v=>!v.cancelada&&v.fecha).forEach(v=>{
+    const vDay = toLocalDay(v.fecha);
+    if (vDay >= sd) return; // skip semana actual
+    const key = getWeekKey(vDay);
+    if (!semanas[key]) semanas[key] = {ventas:0,gastos:0,kg:0,hv:0,nvtas:0,corteNt:null};
+    semanas[key].ventas += parseFloat(v.total||0);
+    semanas[key].nvtas++;
+  });
+
+  // Agrupar gastos por semana
+  allGastos.filter(g=>g.fecha).forEach(g=>{
+    const gDay = toLocalDay(g.fecha);
+    if (gDay >= sd) return;
+    const key = getWeekKey(gDay);
+    if (!semanas[key]) semanas[key] = {ventas:0,gastos:0,kg:0,hv:0,nvtas:0,corteNt:null};
+    semanas[key].gastos += parseFloat(g.monto||0);
+  });
+
+  // Agrupar conteos por semana
+  allConteos.filter(c=>c.fecha).forEach(c=>{
+    const cDay = toLocalDay(c.fecha);
+    if (cDay >= sd) return;
+    const key = getWeekKey(cDay);
+    if (!semanas[key]) semanas[key] = {ventas:0,gastos:0,kg:0,hv:0,nvtas:0,corteNt:null};
+    semanas[key].kg += parseFloat(c.peso_kg||0);
+    semanas[key].hv += parseInt(c.totalHuevos||0);
+  });
+
+  // Incluir cortes de caja por semana
+  allCortes.filter(c=>c.fecha).forEach(c=>{
+    const cDay = toLocalDay(c.fecha);
+    if (cDay >= sd) return;
+    const key = getWeekKey(cDay);
+    if (!semanas[key]) semanas[key] = {ventas:0,gastos:0,kg:0,hv:0,nvtas:0,corteNt:null};
+    // Acumular neto de todos los cortes de esa semana
+    semanas[key].corteNt = (semanas[key].corteNt || 0) + parseFloat(c.nt||0);
+  });
+
+  const el = document.getElementById('semanasAntList');
+  const keys = Object.keys(semanas).sort((a,b)=>b.localeCompare(a));
+  if (!keys.length) {
+    el.innerHTML='<div class="empty"><div class="empty-icon">📂</div>Sin semanas anteriores</div>';
+    return;
+  }
+  el.innerHTML = keys.map(k => {
+    const d = new Date(k+'T12:00:00');
+    const fin = new Date(d); fin.setDate(d.getDate()+6);
+    const lbl = d.toLocaleDateString('es-MX',{day:'2-digit',month:'short'})+' – '+fin.toLocaleDateString('es-MX',{day:'2-digit',month:'short'});
+    const sm = semanas[k];
+    const nt = sm.ventas - sm.gastos;
+    const tieneCorte = sm.corteNt !== null;
+    return `<div style="border:1.5px solid var(--crema-mid);border-radius:12px;padding:11px 13px;margin-bottom:9px;background:var(--crema)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+        <span style="font-size:12px;font-weight:700;color:var(--tierra-dark)">📅 ${lbl}</span>
+        <span style="font-family:'Fraunces',serif;font-size:15px;font-weight:700;color:${nt>=0?'var(--verde)':'var(--rojo)'}">${fmt(nt)}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+        <div style="font-size:11px;color:var(--text-light)">Ventas <b style="color:#1d4ed8">${fmt(sm.ventas)}</b></div>
+        <div style="font-size:11px;color:var(--text-light)">Gastos <b style="color:var(--rojo)">${fmt(sm.gastos)}</b></div>
+        ${sm.kg>0?`<div style="font-size:11px;color:var(--text-light)">Recolectado <b style="color:var(--verde)">${fmtN(sm.kg)} kg</b></div>`:''}
+        ${sm.hv>0?`<div style="font-size:11px;color:var(--text-light)">Huevos <b style="color:var(--naranja)">${sm.hv}</b></div>`:''}
+      </div>
+      ${tieneCorte ? `<div style="margin-top:7px;padding-top:7px;border-top:1px dashed var(--crema-mid);display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:10px;color:var(--text-light)">✂️ Neto del corte de caja</span>
+        <span style="font-size:12px;font-weight:700;color:${sm.corteNt>=0?'var(--verde)':'var(--rojo)'}">${fmt(sm.corteNt)}</span>
+      </div>` : ''}
+      <div style="font-size:10px;color:var(--text-light);margin-top:5px">${sm.nvtas} venta${sm.nvtas!==1?'s':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSemanasAnt() {
+  const body = document.getElementById('semanasAntBody');
+  const chev = document.getElementById('semanasAntChevron');
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  chev.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+function mostrarCorte() {
+  const el = document.getElementById('cortec');
+  const btns = document.getElementById('corteBtns');
+  const btn = document.getElementById('btnVerCorte');
+  const visible = el.style.display !== 'none';
+  if (visible) {
+    el.style.display = 'none';
+    btns.style.display = 'none';
+    btn.textContent = 'Ver corte';
+  } else {
+    rCorte();
+    el.style.display = 'block';
+    btns.style.display = 'flex';
+    btn.textContent = 'Ocultar';
+  }
+}
+
+function rCorte() {
+  const {sd,ed}=wk();
+  const vs=allVentas.filter(v=>!v.cancelada&&v.fecha&&toLocalDay(v.fecha)>=sd&&toLocalDay(v.fecha)<=ed);
+  const gs=allGastos.filter(g=>g.fecha&&toLocalDay(g.fecha)>=sd&&toLocalDay(g.fecha)<=ed);
+  const cs=allConteos.filter(c=>c.fecha&&toLocalDay(c.fecha)>=sd&&toLocalDay(c.fecha)<=ed);
+  const ing=vs.reduce((a,v)=>a+parseFloat(v.total||0),0);
+  const ingRojo=vs.filter(v=>(v.tipo_huevo||'rojo')==='rojo').reduce((a,v)=>a+parseFloat(v.total||0),0);
+  const ingAzul=vs.filter(v=>v.tipo_huevo==='azul').reduce((a,v)=>a+parseFloat(v.total||0),0);
+  const gst=gs.reduce((a,g)=>a+parseFloat(g.monto||0),0);
+  const kgRec=cs.reduce((a,c)=>a+parseFloat(c.peso_kg||0),0);
+  const nt=ing-gst;
+  const el=document.getElementById('cortec');
+  if (!vs.length&&!gs.length) { el.innerHTML='<div class="empty"><div class="empty-icon">📅</div>Sin datos esta semana</div>'; return; }
+  const dmap={};vs.forEach(v=>{ const d=toLocalDay(v.fecha); if(d){ const day=new Date(d+'T12:00:00').getDay(); dmap[day]=(dmap[day]||0)+parseFloat(v.total||0); } });
+  const best=Object.entries(dmap).sort((a,b)=>b[1]-a[1])[0];
+  const rojoRow = ingRojo>0 ? `<div class="corte-row" style="padding-left:8px"><span style="font-size:12px">🔴 Huevo Rojo (${vs.filter(v=>(v.tipo_huevo||'rojo')==='rojo').length})</span><span style="font-size:12px;color:#b91c1c">${fmt(ingRojo)}</span></div>` : '';
+  const azulRow = ingAzul>0 ? `<div class="corte-row" style="padding-left:8px"><span style="font-size:12px">🔵 Huevo Azul (${vs.filter(v=>v.tipo_huevo==='azul').length})</span><span style="font-size:12px;color:#1d4ed8">${fmt(ingAzul)}</span></div>` : '';
+  const gastosDetalle = gs.length
+    ? gs.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).map(g =>
+        `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-light);padding:2px 8px">
+          <span>· ${g.concepto}</span><span style="color:var(--rojo)">-${fmt(g.monto)}</span>
+        </div>`).join('')
+    : '';
+  el.innerHTML=`
+    <div class="corte-row"><span>Ventas totales (${vs.length})</span><span style="font-weight:600;color:#1d4ed8">${fmt(ing)}</span></div>
+    ${rojoRow}${azulRow}
+    <div class="corte-row"><span>Gastos esta semana (${gs.length})</span><span style="font-weight:600;color:var(--rojo)">-${fmt(gst)}</span></div>
+    ${gastosDetalle}
+    ${kgRec>0?`<div class="corte-row"><span>Kg recolectados</span><span style="font-weight:600;color:var(--verde)">${fmtN(kgRec)} kg</span></div>`:''}
+    <div class="corte-row" style="border-top:1.5px solid var(--crema-mid);margin-top:4px;padding-top:8px"><span>Neto</span><span style="font-weight:700;font-size:16px;color:${nt>=0?'var(--verde)':'var(--rojo)'}">${fmt(nt)}</span></div>
+    ${best?`<div class="stag">🌟 Día estrella: ${DIAS[best[0]]} (${fmt(best[1])})</div>`:''}
+    <div style="font-size:10px;color:var(--text-light);margin-top:6px;padding:5px 8px;background:var(--crema-dark);border-radius:7px">
+      ⚠️ Solo se incluyen gastos registrados <b>esta semana</b>. Los de semanas anteriores ya están en sus propios cortes.
+    </div>`;
+}
+
+async function confirmarCorte() {
+  const {sd,ed}=wk();
+  const vs=allVentas.filter(v=>!v.cancelada&&v.fecha&&toLocalDay(v.fecha)>=sd&&toLocalDay(v.fecha)<=ed);
+  const gs=allGastos.filter(g=>g.fecha&&toLocalDay(g.fecha)>=sd&&toLocalDay(g.fecha)<=ed);
+  const cs=allConteos.filter(c=>c.fecha&&toLocalDay(c.fecha)>=sd&&toLocalDay(c.fecha)<=ed);
+  const ing=vs.reduce((a,v)=>a+parseFloat(v.total||0),0);
+  const gst=gs.reduce((a,g)=>a+parseFloat(g.monto||0),0);
+  const kgRec=cs.reduce((a,c)=>a+parseFloat(c.peso_kg||0),0);
+  const nt=ing-gst;
+  const resumen = `¿Guardar corte de caja?\n\n💰 Ingresos:  ${fmt(ing)}\n📤 Gastos:    ${fmt(gst)}\n─────────────────\n💵 Neto:      ${fmt(nt)}\n📦 ${vs.length} ventas · ${fmtN(kgRec)} kg`;
+  if (!confirm(resumen)) return;
+  await doCorte();
+}
+
+async function doCorte() {
+  const {sd,ed}=wk();
+  const vs=allVentas.filter(v=>!v.cancelada&&v.fecha&&toLocalDay(v.fecha)>=sd&&toLocalDay(v.fecha)<=ed);
+  const gs=allGastos.filter(g=>g.fecha&&toLocalDay(g.fecha)>=sd&&toLocalDay(g.fecha)<=ed);
+  const cs=allConteos.filter(c=>c.fecha&&toLocalDay(c.fecha)>=sd&&toLocalDay(c.fecha)<=ed);
+  const ing=vs.reduce((a,v)=>a+parseFloat(v.total||0),0);
+  const gst=gs.reduce((a,g)=>a+parseFloat(g.monto||0),0);
+  const kgRec=cs.reduce((a,c)=>a+parseFloat(c.peso_kg||0),0);
+  try {
+    await gsPost({
+      action: 'addCorte',
+      ing, gst, nt: ing-gst, nv: vs.length, kgRec, usuario: userName, fecha: localISO()
+    });
+    toast('✅ Corte guardado — Neto: '+fmt(ing-gst)); loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+}
+
+function rHistCortes() {
+  const el=document.getElementById('hcortes');
+  if (!allCortes.length) { el.innerHTML='<div class="empty"><div class="empty-icon">📁</div>Sin cortes</div>'; return; }
+  el.innerHTML=allCortes.slice().reverse().map(c=>`
+    <div class="hist-card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-weight:700;font-size:13px">${c.fecha?new Date(c.fecha).toLocaleDateString('es-MX',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}):''}</span>
+        <span style="font-family:'Fraunces',serif;font-weight:700;color:${parseFloat(c.nt)>=0?'var(--verde)':'var(--rojo)'}">${fmt(c.nt)}</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-light)">Ingresos ${fmt(c.ing)} · Gastos ${fmt(c.gst)}${c.kgRec?' · '+fmtN(c.kgRec)+'kg rec':''} · ${c.nv||0} ventas · ${c.usuario||''}</div>
+    </div>`).join('');
+}
+
+// ─── CALENDARIO ─────────────────────────────────────────────
+function rCal() {
+  document.getElementById('calYearLabel').textContent = calYear;
+  const today = new Date();
+  const salesByDay = {};
+  allVentas.filter(v=>!v.cancelada&&v.fecha).forEach(v => {
+    const d = v.fecha.slice(0,10); salesByDay[d] = (salesByDay[d]||0)+parseFloat(v.total||0);
+  });
+  const eggByDay = {};
+  allConteos.filter(c=>c.fecha).forEach(c => {
+    eggByDay[c.fecha.slice(0,10)] = parseFloat(c.peso_kg||0);
+  });
+
+  const dowLabels = ['D','L','M','X','J','V','S'];
+  let html = '';
+  for (let m = 0; m < 12; m++) {
+    const firstDay = new Date(calYear, m, 1);
+    const daysInMonth = new Date(calYear, m+1, 0).getDate();
+    const startDow = firstDay.getDay();
+    html += `<div class="cal-month"><div class="cal-month-name">${MESES[m]}</div><div class="cal-grid">`;
+    dowLabels.forEach(d => html += `<div class="cal-dow">${d}</div>`);
+    for (let i=0;i<startDow;i++) html += `<div class="cal-day empty"></div>`;
+    for (let d=1;d<=daysInMonth;d++) {
+      const dateStr = `${calYear}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const hasSale = !!salesByDay[dateStr];
+      const hasEgg = !!eggByDay[dateStr];
+      const isToday = today.getFullYear()===calYear&&today.getMonth()===m&&today.getDate()===d;
+      let cls = 'cal-day';
+      if (!hasSale&&!hasEgg) cls += ' no-data';
+      else if (hasSale&&hasEgg) cls += ' has-both';
+      else if (hasSale) cls += ' has-sale';
+      else cls += ' has-egg';
+      if (isToday) cls += ' today-cell';
+      html += `<div class="${cls}" onclick="showDayDetail('${dateStr}')">${d}</div>`;
+    }
+    html += '</div></div>';
+  }
+  document.getElementById('calGrid').innerHTML = html;
+}
+
+function showDayDetail(dateStr) {
+  const sales = allVentas.filter(v=>!v.cancelada&&v.fecha&&v.fecha.slice(0,10)===dateStr);
+  const egg = allConteos.find(c=>c.fecha&&c.fecha.slice(0,10)===dateStr);
+  const totalVentas = sales.reduce((a,v)=>a+parseFloat(v.total||0),0);
+  const [yr,mo,da] = dateStr.split('-');
+  const label = `${parseInt(da)} ${MESES[parseInt(mo)-1]} ${yr}`;
+  let html = `<div style="font-family:'Fraunces',serif;font-size:15px;font-weight:700;color:var(--tierra-dark);margin-bottom:10px">${label}</div>`;
+  if (egg) html += `<div style="background:var(--naranja-pale);border-radius:8px;padding:8px 10px;margin-bottom:8px"><div style="font-size:12px;font-weight:600;color:var(--naranja)">🥚 Recolección</div><div style="font-size:14px;font-weight:700;color:var(--naranja)">${fmtN(egg.peso_kg||0)} kg · ${egg.totalHuevos||0} huevos</div></div>`;
+  if (sales.length) {
+    html += `<div style="font-size:12px;font-weight:600;color:var(--azul);margin-bottom:5px">🛒 Ventas: ${fmt(totalVentas)}</div>`;
+    html += sales.map(v=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--crema-mid)"><span>${v.cliente} (${v.kilos}kg)</span><span style="font-weight:600">${fmt(v.total)}</span></div>`).join('');
+  }
+  if (!egg&&!sales.length) html += `<div style="font-size:13px;color:var(--text-light);text-align:center;padding:8px 0">Sin actividad este día</div>`;
+  document.getElementById('dayPopupContent').innerHTML = html;
+  document.getElementById('dayPopup').style.display = 'block';
+}
+
+// ─── CONFIG ─────────────────────────────────────────────────
+async function guardarPrecio() {
+  const p=parseFloat(document.getElementById('nuevoPrecio').value);
+  if (!p||p<=0) { toast('⚠️ Precio inválido'); return; }
+  try {
+    await sbSetConfig({precio:p});
+    document.getElementById('nuevoPrecio').value='';
+    toast('✅ Precio Rojo actualizado a '+fmt(p)+'/kg'); loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+}
+async function guardarPrecioAzul() {
+  const p=parseFloat(document.getElementById('nuevoPrecioAzul').value);
+  if (!p||p<=0) { toast('⚠️ Precio inválido'); return; }
+  try {
+    await sbSetConfig({precio_azul:p});
+    document.getElementById('nuevoPrecioAzul').value='';
+    PRECIO_AZUL = p;
+    const elAzul = document.getElementById('precioAzulBig'); if(elAzul) elAzul.textContent = fmt(p);
+    // Actualizar botones tipo en form venta
+    document.getElementById('btnTipoAzul').innerHTML = `🔵 Huevo Azul<br/><span style="font-size:10px;font-weight:500;opacity:.85">${fmt(p)}/kg</span>`;
+    toast('✅ Precio Azul actualizado a '+fmt(p)+'/kg'); loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+}
+function rCfg() {
+  const elRojo = document.getElementById('precioActualBig'); if(elRojo) elRojo.textContent=fmt(PRECIO);
+  const elAzul = document.getElementById('precioAzulBig'); if(elAzul) elAzul.textContent=fmt(PRECIO_AZUL);
+  // Actualizar etiquetas de botones tipo huevo
+  const btnR = document.getElementById('btnTipoRojo'); if(btnR) btnR.innerHTML=`🔴 Huevo Rojo<br/><span style="font-size:10px;font-weight:500;opacity:.85">${fmt(PRECIO)}/kg</span>`;
+  const btnA = document.getElementById('btnTipoAzul'); if(btnA) btnA.innerHTML=`🔵 Huevo Azul<br/><span style="font-size:10px;font-weight:500;opacity:.85">${fmt(PRECIO_AZUL)}/kg</span>`;
+  rCfgCounts();
+  const el=document.getElementById('cfgl'), es=Object.entries(descuentos);
+  if (!es.length) { el.innerHTML='<div class="empty"><div class="empty-icon">🎫</div>Sin descuentos</div>'; return; }
+  el.innerHTML=es.map(([c,p])=>`
+    <div class="desc-item"><span style="text-transform:capitalize;font-weight:600">${c}</span>
+    <div style="display:flex;align-items:center;gap:7px">
+      <span class="desc-pill" style="${p<0?'background:linear-gradient(135deg,var(--naranja),#f59e0b)':''}">${p<0?'+'+Math.abs(p)+'% recargo':p+'% desc'}</span>
+      <button class="vi-btn cancel-v" onclick="delD('${c}')">Quitar</button>
+    </div></div>`).join('');
+}
+async function delD(c) {
+  delete descuentos[c];
+  try { await sbSetConfig({descuentos}); toast('🗑️ Eliminado'); rCfg(); }
+  catch(e) { toast('❌ Error: '+e.message); }
+}
+async function addCfg() {
+  const c=document.getElementById('cc').value.trim().toLowerCase(), p=parseFloat(document.getElementById('cp').value);
+  if (!c||isNaN(p)||p<-100||p>100||p===0) { toast('⚠️ Datos inválidos (usa negativo para recargo, ej: -6)'); return; }
+  descuentos[c]=p;
+  try {
+    await sbSetConfig({descuentos});
+    document.getElementById('cc').value=''; document.getElementById('cp').value='';
+    rCfg(); toast(p<0 ? '✅ Recargo de '+Math.abs(p)+'% guardado para '+c : '✅ Descuento guardado para '+c);
+  } catch(e) { delete descuentos[c]; toast('❌ Error de red: ' + e.message); }
+}
+
+// ─── DIAGNÓSTICO ─────────────────────────────────────────────
+async function testConexion() {
+  const el = document.getElementById('diagResult');
+  el.innerHTML = '⏳ Probando conexión al servidor...';
+  try {
+    const data = await gsGet({ action: 'test' });
+    el.innerHTML = `✅ Google Sheets OK<br/>Ventas: ${allVentas.length} · Gastos: ${allGastos.length} · Conteos: ${allConteos.length}`;
+  } catch(e) {
+    el.innerHTML = `❌ Error: ${e.message}<br/><br/>
+      <b>Verifica:</b><br/>
+      1. El Apps Script está desplegado como app web pública<br/>
+      2. Acceso: "Cualquier persona" (Anyone)<br/>
+      3. La URL en el código es la correcta`;
+  }
+}
+
+// ─── LIMPIEZA ANUAL ─────────────────────────────────────────
+async function checkYearlyCleanup() {
+  const lastCleanup = localStorage.getItem('hv_last_cleanup');
+  const now = new Date();
+  const yearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).toISOString();
+  if (lastCleanup && new Date(lastCleanup) > new Date(now.getFullYear(), 0, 1)) return;
+  if (!lastCleanup) { localStorage.setItem('hv_last_cleanup', now.toISOString()); return; }
+  if (allVentas.length + allConteos.length < 1000) return;
+  try {
+    await gsPost({ action: 'deleteOld', yearAgo });
+    localStorage.setItem('hv_last_cleanup', now.toISOString());
+    console.log('Limpieza anual completada. Registros anteriores a', yearAgo, 'eliminados.');
+  } catch(e) { console.warn('Limpieza anual falló (no crítico):', e.message); }
+}
+
+// ─── DEUDAS ─────────────────────────────────────────────────────
+
+function rDeudasBadge() {
+  const badge = document.getElementById('deudasBadge');
+  if (!badge) return;
+  const pendientes = allDeudas.filter(d => d.estado !== 'saldada' && d.estado !== 'cancelada');
+  if (pendientes.length > 0) {
+    badge.style.display = 'flex';
+    badge.textContent = pendientes.length > 9 ? '!' : pendientes.length;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function filtrarDeudas(filtro, el) {
+  deudaFiltroActual = filtro;
+  document.querySelectorAll('#deudaFiltros .tag').forEach(t => t.classList.remove('active-tag'));
+  el.classList.add('active-tag');
+  rDeudas();
+}
+
+function rDeudas() {
+  // Excluir siempre las deudas canceladas de totales y vistas activas
+  const deudas = allDeudas.filter(d => d.estado !== 'cancelada');
+  const pendTotal = deudas.filter(d=>d.estado!=='saldada').reduce((a,d)=>a+parseFloat(d.pendiente||0),0);
+  const nClientes = [...new Set(deudas.filter(d=>d.estado!=='saldada').map(d=>d.cliente))].length;
+  const nVentas = deudas.filter(d=>d.estado!=='saldada').length;
+  const bar = document.getElementById('deudaTotalBar');
+  if (bar) bar.style.background = pendTotal > 0 ? 'linear-gradient(135deg,#b91c1c,#dc2626)' : 'linear-gradient(135deg,#15803d,#22c55e)';
+  const dm = document.getElementById('deudaTotalMonto'); if (dm) dm.textContent = fmt(pendTotal);
+  const dc = document.getElementById('deudaTotalClientes'); if (dc) dc.textContent = nClientes + ' cliente' + (nClientes!==1?'s':'');
+  const dv = document.getElementById('deudaTotalVentas'); if (dv) dv.textContent = nVentas + ' deuda' + (nVentas!==1?'s':'') + ' activa' + (nVentas!==1?'s':'');
+
+  let lista = deudas;
+  if (deudaFiltroActual === 'pendiente') lista = deudas.filter(d=>d.estado==='pendiente');
+  else if (deudaFiltroActual === 'parcial') lista = deudas.filter(d=>d.estado==='parcial');
+  else if (deudaFiltroActual === 'saldada') lista = deudas.filter(d=>d.estado==='saldada');
+  lista = lista.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+
+  const el = document.getElementById('deudasList');
+  if (!lista.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">' + (deudaFiltroActual==='saldada' ? '📂' : '✅') + '</div>' + (deudaFiltroActual==='saldada' ? 'Sin deudas saldadas' : 'Sin deudas en esta categoría') + '</div>';
+    return;
+  }
+  el.innerHTML = lista.map(d => {
+    const pagos = safeParseJSON(d.pagos, []);
+    const pendiente = parseFloat(d.pendiente||0);
+    const pagado = parseFloat(d.pagado||0);
+    const total = parseFloat(d.total_original||0);
+    const pct = total > 0 ? Math.round(pagado/total*100) : 0;
+    const tipoTag = d.tipo_huevo==='azul'
+      ? '<span style="background:#dbeafe;color:#1d4ed8;border-radius:20px;padding:1px 6px;font-size:9px;font-weight:700">🔵 Azul</span>'
+      : '<span style="background:#fee2e2;color:#b91c1c;border-radius:20px;padding:1px 6px;font-size:9px;font-weight:700">🔴 Rojo</span>';
+    const estadoClass = d.estado==='saldada' ? 'saldada' : d.estado==='parcial' ? 'parcial' : '';
+    const montoClass = d.estado==='saldada' ? 'saldada' : d.estado==='parcial' ? 'parcial' : '';
+    const pagosHtml = pagos.length ? pagos.map(p =>
+      '<span class="pago-pill">✅ ' + fmt(p.monto) + (p.fecha ? ' · ' + new Date(p.fecha).toLocaleDateString('es-MX',{day:'2-digit',month:'short'}) : '') + '</span>'
+    ).join('') : '';
+    const barPct = Math.min(100, pct);
+    const barColor = d.estado==='saldada' ? '#22c55e' : d.estado==='parcial' ? '#f59e0b' : '#fca5a5';
+    return '<div class="deuda-card ' + estadoClass + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">' +
+        '<div>' +
+          '<div class="deuda-nombre">' + d.cliente + ' ' + tipoTag + '</div>' +
+          '<div class="deuda-detail">' + (d.kilos||'?') + 'kg · ' + fmt(d.precio_kg||0) + '/kg · ' + (d.fecha ? new Date(d.fecha).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}) : '') +
+          (d.usuario ? ' · <span style="background:var(--crema-dark);padding:1px 5px;border-radius:10px;font-size:9px">' + d.usuario + '</span>' : '') + '</div>' +
+          '<div style="margin-top:4px">' + pagosHtml + '</div>' +
+        '</div>' +
+        '<div style="text-align:right;flex-shrink:0;margin-left:8px">' +
+          '<div class="deuda-monto ' + montoClass + '">' + fmt(pendiente) + '</div>' +
+          '<div style="font-size:10px;color:var(--text-light)">de ' + fmt(total) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="background:var(--crema-mid);border-radius:6px;height:6px;margin:6px 0;overflow:hidden">' +
+        '<div style="height:100%;width:' + barPct + '%;background:' + barColor + ';border-radius:6px"></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-light);margin-bottom:6px">' +
+        '<span>Pagado: ' + fmt(pagado) + ' (' + pct + '%)</span>' +
+        '<span>' + (d.estado==='saldada' ? '✅ Saldada' : d.estado==='parcial' ? '⏳ Parcial' : '🔴 Pendiente') + '</span>' +
+      '</div>' +
+      (d.estado!=='saldada'
+        ? '<div class="deuda-actions"><button class="vi-btn edit" style="flex:1;text-align:center" onclick="abrirPago(\'' + d.id + '\')">💳 Registrar pago</button><button class="vi-btn cancel-v" onclick="saldarDeuda(\'' + d.id + '\')">✅ Saldar todo</button><button class="vi-btn cancel-v" style="background:#fee2e2;color:#b91c1c" onclick="borrarDeuda(\'' + d.id + '\')">🗑️</button></div>'
+        : '<div style="display:flex;justify-content:flex-end;margin-top:4px"><button class="vi-btn cancel-v" style="background:#fee2e2;color:#b91c1c" onclick="borrarDeuda(\'' + d.id + '\')">🗑️ Borrar</button></div>'
+      ) +
+    '</div>';
+  }).join('');
+}
+
+function rSaldosResumen() {
+  const el = document.getElementById('saldosResumen');
+  if (!el) return;
+  const pendientes = allDeudas.filter(d => d.estado !== 'saldada' && d.estado !== 'cancelada');
+  if (!pendientes.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">✅</div>Sin saldos pendientes</div>';
+    return;
+  }
+  const porCliente = {};
+  pendientes.forEach(d => {
+    const c = d.cliente || 'Sin nombre';
+    if (!porCliente[c]) porCliente[c] = { total: 0, deudas: 0 };
+    porCliente[c].total += parseFloat(d.pendiente || 0);
+    porCliente[c].deudas++;
+  });
+  const totalGlobal = pendientes.reduce((a,d)=>a+parseFloat(d.pendiente||0),0);
+  el.innerHTML =
+    '<div style="background:linear-gradient(135deg,#b91c1c,#dc2626);border-radius:10px;padding:10px 13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;color:#fff">' +
+      '<span style="font-size:12px;font-weight:600">💳 Total por cobrar</span>' +
+      '<span style="font-family:\'Fraunces\',serif;font-size:18px;font-weight:700">' + fmt(totalGlobal) + '</span>' +
+    '</div>' +
+    Object.entries(porCliente).sort((a,b)=>b[1].total-a[1].total).map(([nombre, info]) =>
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1.5px dashed var(--crema-mid)">' +
+        '<div><div style="font-size:13px;font-weight:600">' + nombre + '</div>' +
+        '<div style="font-size:10px;color:var(--text-light)">' + info.deudas + ' deuda' + (info.deudas!==1?'s':'') + '</div></div>' +
+        '<span style="font-family:\'Fraunces\',serif;font-size:15px;font-weight:700;color:#b91c1c">' + fmt(info.total) + '</span>' +
+      '</div>'
+    ).join('') +
+    '<button class="btn secondary" style="margin-top:10px;font-size:12px;padding:8px" onclick="st(5,document.getElementById(\'tabDeudas\'))">Ver detalle →</button>';
+}
+
+function safeParseJSON(str, def) {
+  try { return JSON.parse(str || '[]'); } catch(e) { return def; }
+}
+
+function abrirPago(id) {
+  const d = allDeudas.find(x=>x.id==id); if(!d) return;
+  pagandoDeudaId = id;
+  const pendiente = parseFloat(d.pendiente||0);
+  document.getElementById('pagoDeudaInfo').innerHTML =
+    '<strong>' + d.cliente + '</strong> · ' + d.kilos + 'kg · ' + fmt(parseFloat(d.total_original||0)) + ' total<br/>' +
+    '<span style="font-size:12px">Pendiente: <strong>' + fmt(pendiente) + '</strong></span>';
+  document.getElementById('pagoMonto').value = '';
+  document.getElementById('pagoMonto').max = pendiente;
+  document.getElementById('pagoRestanteTag').style.display = 'none';
+  document.getElementById('pagoModal').style.display = 'flex';
+}
+
+function closePagoModal(e) {
+  if (e && !e.target.classList.contains('modal-bg')) return;
+  document.getElementById('pagoModal').style.display = 'none';
+  pagandoDeudaId = null;
+}
+
+function calcPagoRestante() {
+  const d = allDeudas.find(x=>x.id==pagandoDeudaId); if(!d) return;
+  const pendiente = parseFloat(d.pendiente||0);
+  const monto = parseFloat(document.getElementById('pagoMonto').value)||0;
+  const restante = Math.max(0, pendiente - monto);
+  const tag = document.getElementById('pagoRestanteTag');
+  if (monto > 0) {
+    tag.style.display = 'flex';
+    document.getElementById('pagoRestante').textContent = fmt(restante) + (restante===0 ? ' ✅ Saldado' : '');
+  } else {
+    tag.style.display = 'none';
+  }
+}
+
+async function guardarPago() {
+  const d = allDeudas.find(x=>x.id==pagandoDeudaId); if(!d) return;
+  const monto = parseFloat(document.getElementById('pagoMonto').value)||0;
+  if (!monto || monto <= 0) { toast('⚠️ Ingresa un monto válido'); return; }
+  const pendiente = parseFloat(d.pendiente||0);
+  const pagadoPrev = parseFloat(d.pagado||0);
+  const nuevosPagos = safeParseJSON(d.pagos, []);
+  nuevosPagos.push({ monto, fecha: localISO(), usuario: userName });
+  const nuevoPagado = pagadoPrev + monto;
+  const nuevoPendiente = Math.max(0, pendiente - monto);
+  const nuevoEstado = nuevoPendiente <= 0.01 ? 'saldada' : 'parcial';
+  try {
+    await gsPost({ action: 'updateDeuda', id: d.id, pagado: nuevoPagado, pendiente: nuevoPendiente, estado: nuevoEstado, pagos: JSON.stringify(nuevosPagos) });
+    document.getElementById('pagoModal').style.display = 'none';
+    pagandoDeudaId = null;
+    toast(nuevoEstado==='saldada' ? '✅ Deuda saldada completa' : '💛 Pago registrado · Quedan '+fmt(nuevoPendiente));
+    loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+}
+
+async function borrarDeuda(id) {
+  if (!confirm('¿Borrar esta deuda permanentemente? No se podrá recuperar.')) return;
+  try {
+    await gsPost({ action: 'deleteDeuda', id });
+    toast('🗑️ Deuda eliminada'); loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+}
+
+async function saldarDeuda(id) {
+  const d = allDeudas.find(x=>x.id==id); if(!d) return;
+  if (!confirm('¿Marcar deuda de ' + d.cliente + ' (' + fmt(d.pendiente) + ') como completamente pagada?')) return;
+  const pagos = safeParseJSON(d.pagos, []);
+  const pendiente = parseFloat(d.pendiente||0);
+  if (pendiente > 0) pagos.push({ monto: pendiente, fecha: localISO(), usuario: userName, nota: 'Saldado completo' });
+  try {
+    await gsPost({ action: 'updateDeuda', id, pagado: parseFloat(d.total_original||0), pendiente: 0, estado: 'saldada', pagos: JSON.stringify(pagos) });
+    toast('✅ Deuda saldada'); loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+}
+
+
+// ─── BORRAR DATOS ───────────────────────────────────────────────
+function rCfgCounts() {
+  const cv = document.getElementById('cntVentas');
+  const cc = document.getElementById('cntConteos');
+  if (cv) cv.textContent = allVentas.length + ' ventas en total';
+  if (cc) cc.textContent = allConteos.length + ' conteos en total';
+}
+
+async function borrarVentas() {
+  const n = allVentas.length;
+  if (n === 0) { toast('ℹ️ No hay ventas para borrar'); return; }
+  if (!confirm(`¿Borrar las ${n} ventas registradas? Esta acción NO se puede deshacer.`)) return;
+  if (!confirm('Segunda confirmación: ¿estás seguro? Se perderán todas las ventas.')) return;
+  const btn = document.getElementById('btnBorrarVentas');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Borrando...';
+  try {
+    await gsPost({ action: 'clearSheet', sheet: 'Ventas' });
+    toast('🗑️ Todas las ventas eliminadas');
+    loadAll();
+  } catch(e) { toast('❌ Error: ' + e.message); }
+  btn.disabled = false; btn.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6m4-6v6"/><path d="M9 6V4h6v2"/></svg> Borrar todas las ventas';
+}
+
+async function borrarConteos() {
+  const n = allConteos.length;
+  if (n === 0) { toast('ℹ️ No hay conteos para borrar'); return; }
+  if (!confirm(`¿Borrar los ${n} conteos de huevo? Esta acción NO se puede deshacer.`)) return;
+  if (!confirm('Segunda confirmación: ¿estás seguro? Se perderá todo el historial de conteos.')) return;
+  const btn = document.getElementById('btnBorrarConteos');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Borrando...';
+  try {
+    await gsPost({ action: 'clearSheet', sheet: 'Conteos' });
+    toast('🗑️ Todos los conteos eliminados');
+    loadAll();
+  } catch(e) { toast('❌ Error: ' + e.message); }
+  btn.disabled = false; btn.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6m4-6v6"/><path d="M9 6V4h6v2"/></svg> Borrar todos los conteos';
+}
+
+async function borrarTodo() {
+  const nv = allVentas.length, nc = allConteos.length;
+  if (nv === 0 && nc === 0) { toast('ℹ️ No hay datos para borrar'); return; }
+  if (!confirm(`¿Borrar ${nv} ventas Y ${nc} conteos? Esta acción NO se puede deshacer.`)) return;
+  if (!confirm('ÚLTIMA confirmación: se borrarán TODOS los datos de ventas y conteos permanentemente.')) return;
+  const btn = document.getElementById('btnBorrarTodo');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Borrando...';
+  try {
+    await gsPost({ action: 'clearSheet', sheet: 'Ventas' });
+    await gsPost({ action: 'clearSheet', sheet: 'Conteos' });
+    toast('🗑️ Ventas y conteos eliminados');
+    loadAll();
+  } catch(e) { toast('❌ Error: ' + e.message); }
+  btn.disabled = false; btn.innerHTML = '⚠️ Borrar ventas Y conteos';
+}
+
+// ─── MERMA ──────────────────────────────────────────────────
+function selMermaTipo(tipo) {
+  mermasTipo = tipo;
+  document.getElementById('btnMermaTipoRojo').className = 'tipo-btn rojo' + (tipo==='rojo'?' active':'');
+  document.getElementById('btnMermaTipoAzul').className = 'tipo-btn azul' + (tipo==='azul'?' active':'');
+  calcMerma();
+}
+function calcMerma() {
+  const peso = parseFloat(document.getElementById('mPeso')?.value)||0;
+  const precio = mermasTipo === 'azul' ? PRECIO_AZUL : PRECIO;
+  const val = peso * precio;
+  const el = document.getElementById('mermaValorEst');
+  if (el) el.textContent = fmt(val);
+}
+async function addMerma() {
+  const cantidad = parseFloat(document.getElementById('mCantidad').value)||0;
+  const peso = parseFloat(document.getElementById('mPeso').value)||0;
+  const motivo = document.getElementById('mMotivo').value.trim();
+  if (cantidad <= 0 && peso <= 0) { toast('⚠️ Ingresa cantidad o peso'); return; }
+  const btn = document.getElementById('btnMerma');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> Guardando...';
+  try {
+    await gsPost({
+      action: 'addMerma',
+      id: 'mer_' + Date.now(),
+      tipo_huevo: mermasTipo,
+      cantidad,
+      peso_kg: peso,
+      motivo: motivo || '(sin motivo)',
+      precio_kg: mermasTipo === 'azul' ? PRECIO_AZUL : PRECIO,
+      usuario: userName,
+      fecha: localISO()
+    });
+    document.getElementById('mCantidad').value='';
+    document.getElementById('mPeso').value='';
+    document.getElementById('mMotivo').value='';
+    calcMerma();
+    const tipoLabel = mermasTipo === 'azul' ? '🔵 Azul' : '🔴 Rojo';
+    toast(`🪣 Merma registrada · ${tipoLabel} · ${cantidad} huevo${cantidad!==1?'s':''} · ${fmtN(peso)} kg`);
+    loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+  btn.disabled=false; btn.innerHTML='<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg> Registrar merma';
+}
+async function delMerma(id) {
+  if (!confirm('¿Eliminar este registro de merma?')) return;
+  try {
+    await gsPost({ action: 'deleteMerma', id });
+    toast('🗑️ Merma eliminada'); loadAll();
+  } catch(e) { toast('❌ Error: '+e.message); }
+}
+function rMermas() {
+  // Totales
+  const totalHuevos = allMermas.reduce((a,m)=>a+m.cantidad,0);
+  const totalKg = allMermas.reduce((a,m)=>a+m.peso_kg,0);
+  const setEl = (id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  setEl('mermaTotalHuevos', totalHuevos + ' huevo' + (totalHuevos!==1?'s':''));
+  setEl('mermaTotalKg', fmtN(totalKg) + ' kg');
+  setEl('mermaTotalRegistros', allMermas.length + ' registro' + (allMermas.length!==1?'s':''));
+
+  const el = document.getElementById('mermaList');
+  if (!allMermas.length) { el.innerHTML='<div class="empty"><div class="empty-icon">🥚</div>Sin mermas registradas</div>'; return; }
+  el.innerHTML = allMermas.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).map(m => {
+    const esAzul = m.tipo_huevo === 'azul';
+    const tipoBadge = esAzul
+      ? `<span style="display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700">🔵 Azul</span>`
+      : `<span style="display:inline-block;background:#fee2e2;color:#b91c1c;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700">🔴 Rojo</span>`;
+    const valorPerdida = (m.peso_kg||0) * (m.precio_kg || (esAzul ? PRECIO_AZUL : PRECIO));
+    const fechaStr = m.fecha ? new Date(m.fecha.slice(0,10)+'T12:00:00').toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}) : '';
+    return `<div class="merma-item">
+      <div>
+        <div style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px">${tipoBadge} ${m.motivo||'Sin motivo'}</div>
+        <div style="font-size:11px;color:var(--text-light);margin-top:3px">${m.cantidad||0} huevo${(m.cantidad||0)!==1?'s':''} · ${fmtN(m.peso_kg||0)} kg · ${fechaStr}</div>
+        <div style="font-size:10px;color:var(--text-light)">${m.usuario||''}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+        <div class="merma-amount">-${fmt(valorPerdida)}</div>
+        <button onclick="delMerma('${m.id}')" class="vi-btn cancel-v">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────
+function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+
+// ─── COLOR PREVIEW ──────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const cColor = document.getElementById('cColor');
+  if (cColor) cColor.addEventListener('input', () => {
+    document.getElementById('cColorPreview').style.background = cColor.value;
+  });
+});
+
+// ─── ARRANQUE ───────────────────────────────────────────────
+const savedUser = localStorage.getItem('hv_user');
+if (savedUser) {
+  userName = savedUser;
+  document.getElementById('setupOverlay').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'flex';
+  document.getElementById('userLabel').textContent = savedUser;
+  initApp();
+}
+</script>
+</body>
+</html>
